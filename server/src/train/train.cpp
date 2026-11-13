@@ -180,7 +180,7 @@ Train::Train(World& world, std::string_view _id) :
       }
     },
     std::bind(&Train::setTrainActive, this, std::placeholders::_1)}
-  , automatic{this, "automatic", false, PropertyFlags::ReadWrite | PropertyFlags::StoreState | PropertyFlags::ScriptReadOnly, nullptr,
+  , automatic{this, "automatic", false, PropertyFlags::ReadWrite | PropertyFlags::StoreState | PropertyFlags::ScriptReadWrite, nullptr,
       [this](bool& value)
       {
         if(value)
