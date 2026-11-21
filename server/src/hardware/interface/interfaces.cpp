@@ -32,6 +32,7 @@
 #include "loconetinterface.hpp"
 #include "marklincan/marklincaninterface.hpp"
 #include "rclink/rclinkinterface.hpp"
+#include "sprog/sproginterface.hpp"
 #include "traintasticdiyinterface.hpp"
 #include "withrottleinterface.hpp"
 #include "wlanmausinterface.hpp"
@@ -49,6 +50,7 @@ std::span<const std::string_view> Interfaces::classList()
     LocoNetInterface::classId,
     MarklinCANInterface::classId,
     RCLinkInterface::classId,
+    SProgInterface::classId,
     TraintasticDIYInterface::classId,
     WiThrottleInterface::classId,
     WlanMausInterface::classId,
@@ -68,6 +70,7 @@ std::shared_ptr<Interface> Interfaces::create(World& world, std::string_view cla
   IF_CLASSID_CREATE(LocoNetInterface)
   IF_CLASSID_CREATE(MarklinCANInterface)
   IF_CLASSID_CREATE(RCLinkInterface)
+  IF_CLASSID_CREATE(SProgInterface)
   IF_CLASSID_CREATE(TraintasticDIYInterface)
   IF_CLASSID_CREATE(WiThrottleInterface)
   IF_CLASSID_CREATE(WlanMausInterface)

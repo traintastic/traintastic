@@ -2940,6 +2940,42 @@
         "definition": "No limit"
     },
     {
+        "term": "sprog_settings:accessory_repeat",
+        "definition": "DCC accessory packet repeat count"
+    },
+    {
+        "term": "sprog_settings:accessory_switch_time",
+        "definition": "Accessory switch time"
+    },
+    {
+        "term": "sprog_settings:debug_log_dcc",
+        "definition": "Log DCC communication"
+    },
+    {
+        "term": "sprog_settings:locoF9F12_repeat",
+        "definition": "DCC F9-F12 packet repeat count"
+    },
+    {
+        "term": "sprog_settings:loco_f0_f4_repeat",
+        "definition": "DCC F0-F4 packet repeat count"
+    },
+    {
+        "term": "sprog_settings:loco_f13_f20_repeat",
+        "definition": "DCC F13-F20 packet repeat count"
+    },
+    {
+        "term": "sprog_settings:loco_f21_f28_repeat",
+        "definition": "DCC F21-F28 packet repeat count"
+    },
+    {
+        "term": "sprog_settings:loco_f5_f8_repeat",
+        "definition": "DCC F5-F8 packet repeat count"
+    },
+    {
+        "term": "sprog_settings:ztc_compatibility_mode",
+        "definition": "ZTC compatibility mode"
+    },
+    {
         "term": "stacked_object_list:back",
         "definition": "Back"
     },

@@ -3,7 +3,7 @@
  *
  * This file is part of the traintastic source code.
  *
- * Copyright (C) 2019-2025 Reinder Feenstra
+ * Copyright (C) 2019-2026 Reinder Feenstra
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -62,6 +62,13 @@ struct Attributes
     assert((!keys && !values) || (keys && values && keys->size() == values->size()));
     property.setAttribute(AttributeName::AliasKeys, keys);
     property.setAttribute(AttributeName::AliasValues, values);
+  }
+
+  template<class T, StringOrStringView S, size_t N>
+  static inline void addAliases(Property<T>& property, const std::array<T, N>& keys, const std::array<S, N>& values)
+  {
+    property.addAttribute(AttributeName::AliasKeys, keys);
+    property.addAttribute(AttributeName::AliasValues, values);
   }
 
   template<class T, StringOrStringView S>

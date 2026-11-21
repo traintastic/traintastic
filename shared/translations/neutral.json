@@ -40,6 +40,10 @@
         "definition": "RC-Link"
     },
     {
+        "term": "class_id:interface.sprog",
+        "definition": "SProg"
+    },
+    {
         "term": "class_id:interface.traintastic_diy",
         "definition": "Traintastic DIY"
     },
@@ -254,6 +258,10 @@
     {
         "term": "interface.rclink:rc_link",
         "definition": "RC-Link"
+    },
+    {
+        "term": "interface.sprog:sprog",
+        "definition": "SProg"
     },
     {
         "term": "interface.traintastic_diy:traintastic_diy",
