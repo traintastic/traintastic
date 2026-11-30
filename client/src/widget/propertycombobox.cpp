@@ -3,7 +3,7 @@
  *
  * This file is part of the traintastic source code.
  *
- * Copyright (C) 2020-2025 Reinder Feenstra
+ * Copyright (C) 2020-2026 Reinder Feenstra
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -165,7 +165,7 @@ void PropertyComboBox::updateValues()
           for(QVariant& v : values.toList())
           {
             const qint64 value = v.toLongLong();
-            if(int index = aliasKeys.indexOf(value); index != -1)
+            if(int index = aliasKeys.indexOf(value); index != -1 && index < aliasValues.size())
             {
               addItem(Locale::instance->parse(aliasValues[index].toString()), value);
             }
@@ -207,7 +207,7 @@ void PropertyComboBox::updateValues()
           for(QVariant& v : values.toList())
           {
             const QString value = v.toString();
-            if(int index = aliasKeys.indexOf(value); index != -1)
+            if(int index = aliasKeys.indexOf(value); index != -1 && index < aliasValues.size())
             {
               addItem(Locale::instance->parse(aliasValues[index].toString()), value);
             }
