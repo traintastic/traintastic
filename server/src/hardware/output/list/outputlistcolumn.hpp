@@ -30,13 +30,15 @@ enum class OutputListColumn
   Channel = 1 << 1,
   Node = 1 << 3,
   Address = 1 << 2,
+  UsedBy = 1 << 4,
 };
 
-constexpr std::array<OutputListColumn, 4> outputListColumnValues = {
+constexpr std::array<OutputListColumn, 5> outputListColumnValues = {
   OutputListColumn::Interface,
   OutputListColumn::Channel,
   OutputListColumn::Node,
   OutputListColumn::Address,
+  OutputListColumn::UsedBy,
 };
 
 constexpr OutputListColumn operator|(const OutputListColumn lhs, const OutputListColumn rhs)
