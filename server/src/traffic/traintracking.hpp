@@ -27,6 +27,7 @@
 
 class Train;
 class BlockRailTile;
+class BlockInputMapItem;
 class TrainBlockStatus;
 class Zone;
 
@@ -56,6 +57,8 @@ public:
   static void enter(const std::shared_ptr<TrainBlockStatus>& blockStatus); // enter reserved block
   static void left(std::shared_ptr<TrainBlockStatus> blockStatus);
   static void removed(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
+
+  static void blockSensorEvent(BlockRailTile& block, const BlockInputMapItem& sensor);
 
   static void trainStopped(Train& train);
 };

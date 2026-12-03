@@ -46,13 +46,6 @@ constexpr uint8_t toMask(BlockSide side)
   return 1 << static_cast<uint8_t>(side);
 }
 
-constexpr bool isDirectionTowardsSide(BlockTrainDirection direction, BlockSide side)
-{
-  return
-    (direction == BlockTrainDirection::TowardsA && side == BlockSide::A) ||
-    (direction == BlockTrainDirection::TowardsB && side == BlockSide::B);
-}
-
 CREATE_IMPL(BlockRailTile)
 
 BlockRailTile::BlockRailTile(World& world, std::string_view _id) :
@@ -249,115 +242,7 @@ BlockRailTile::BlockRailTile(World& world, std::string_view _id) :
 
 void BlockRailTile::inputItemValueChanged(BlockInputMapItem& item)
 {
-  if(item.value() == SensorState::Occupied)
-  {
-    switch(state.value())
-    {
-      case BlockState::Free:
-      case BlockState::Unknown:
-      {
-        // Something entered the block, try to determine what it is.
-
-        if(inputMap->items.size() > 2 && (&item != inputMap->items.front().get()) && (&item != inputMap->items.back().get()))
-        {
-          // Non block edge sensor.
-
-          //! \todo log something (at least in debug)
-
-          break;
-        }
-
-        const bool anySide = inputMap->items.size() == 1; // block with one sensor
-        const BlockSide enterSide = (&item == inputMap->items.front().get()) == (rotate == TileRotate::Deg90) ? BlockSide::A : BlockSide::B;
-
-        std::shared_ptr<Train> train;
-        BlockTrainDirection direction = BlockTrainDirection::Unknown;
-
-        for(const auto& path : m_pathsIn)
-        {
-          if(path->toBlock().get() == this && (anySide || path->toSide() == enterSide) && !path->fromBlock().trains.empty() && path->isReady())
-          {
-            const auto status = path->fromSide() == BlockSide::A ? path->fromBlock().trains.front() : path->fromBlock().trains.back();
-
-            if(isDirectionTowardsSide(status->direction, path->fromSide()) &&
-                status->train &&
-                status->train->powered &&
-                !status->train->isStopped)
-            {
-              if(train) // another train?? then we don't know
-              {
-                train.reset();
-                //! \todo log something (at least in debug)
-                break;
-              }
-
-              train = status->train.value();
-              direction = path->toSide() == BlockSide::A ? BlockTrainDirection::TowardsB : BlockTrainDirection::TowardsA;
-            }
-          }
-        }
-
-        if(train)
-        {
-          TrainTracking::enter(train, shared_ptr<BlockRailTile>(), direction);
-        }
-        break;
-      }
-      case BlockState::Reserved:
-      {
-        const bool inputA = (inputMap->items.front().get() == &item);
-        const auto pathA = inputA ? m_reservedPaths[0].lock() : nullptr;
-        const bool enterA = pathA && pathA->toBlock().get() == this;
-
-        const bool inputB = (inputMap->items.back().get() == &item);
-        const auto pathB = inputB ? m_reservedPaths[1].lock() : nullptr;
-        const bool enterB = pathB && pathB->toBlock().get() == this;
-
-        if(enterA != enterB)
-        {
-          const auto& blockStatus = enterA ? trains.front() : trains.back();
-          TrainTracking::enter(blockStatus);
-        }
-        else
-        {
-          // assignment or something is wrong
-        }
-        break;
-      }
-      case BlockState::Occupied:
-        break;
-    }
-  }
-
-  if(inputMap->items.size() != sensorStates.size())
-  {
-    std::vector<SensorState> values;
-    values.reserve(inputMap->items.size());
-    for(const auto& v : inputMap->items)
-      values.emplace_back(v->value());
-    sensorStates.setValuesInternal(values);
-  }
-  else
-    sensorStates.setValueInternal(inputMap->items.indexOf(item), item.value());
-
-  updateState();
-
-  if(item.value() == SensorState::Free && state.value() == BlockState::Reserved)
-  {
-    if(trains.size() == 1)
-    {
-      const auto& blockStatus = trains.front();
-
-      // Train must be in at least two blocks, else we loose it.
-      // Release tailing block of train only. (When using current detection not all wagons might consume power.)
-      if(blockStatus->train &&
-          blockStatus->train->blocks.size() > 1 &&
-          blockStatus->train->blocks.back() == blockStatus)
-      {
-        TrainTracking::left(blockStatus);
-      }
-    }
-  }
+  TrainTracking::blockSensorEvent(*this, item);
 }
 
 void BlockRailTile::identificationEvent(BlockInputMapItem& /*item*/, IdentificationEventType eventType, uint16_t identifier, Direction direction, uint8_t /*category*/)
