@@ -472,6 +472,8 @@ void Kernel::send(std::string message)
 
 void Kernel::restartPacketTimer()
 {
+  const bool addChecksum = true; // FIXME: determine by mode value
+
   assert(isKernelThread());
   m_dccPacketTimer.expires_after(dccPacketInterval);
   m_dccPacketTimer.async_wait(
@@ -485,7 +487,7 @@ void Kernel::restartPacketTimer()
       if(!m_packetTimed.empty() && m_packetTimed.top().deadline < (std::chrono::steady_clock::now() + (dccPacketInterval / 2)))
       {
         const auto& packet = m_packetTimed.top();
-        send(Messages::dccPacket({packet.data, packet.length}));
+        send(Messages::dccPacket({packet.data, packet.length}, addChecksum));
         if(--const_cast<TimedPacket&>(packet).repeat == 0)
         {
           m_packetTimed.pop();
@@ -494,7 +496,7 @@ void Kernel::restartPacketTimer()
       else if(!m_packetQueue.empty())
       {
         auto& packet = m_packetQueue.front();
-        send(Messages::dccPacket({packet.data, packet.length}));
+        send(Messages::dccPacket({packet.data, packet.length}, addChecksum));
         if(DCC::SetSimpleAccessory::check({packet.data, packet.length}) && packet.repeat == m_config.accessoryRepeat) // queue off command
         {
           const auto& accessory = *reinterpret_cast<const DCC::SetSimpleAccessory*>(packet.data);
@@ -516,7 +518,7 @@ void Kernel::restartPacketTimer()
       else if(!m_packetBuffer.empty())
       {
         auto& packet = m_packetBuffer.front();
-        send(Messages::dccPacket({packet.data, packet.length}));
+        send(Messages::dccPacket({packet.data, packet.length}, addChecksum));
         if(packet.repeat > 0 && --packet.repeat == 0)
         {
           m_packetBuffer.pop();
@@ -528,7 +530,7 @@ void Kernel::restartPacketTimer()
       }
       else
       {
-        send(Messages::dccPacket(DCC::Idle()));
+        send(Messages::dccPacket(DCC::Idle(), addChecksum));
       }
 
       restartPacketTimer();

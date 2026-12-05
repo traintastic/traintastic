@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include "../dcc/dcc.hpp"
 #include "../../../compat/stdformat.hpp"
 
 namespace SProg::Messages {
@@ -54,21 +55,25 @@ inline std::string powerOn()
   return "+";
 }
 
-inline std::string dccPacket(std::span<const uint8_t> bytes)
+inline std::string dccPacket(std::span<const uint8_t> bytes, bool addChecksum)
 {
   std::string s("O");
   for (const uint8_t by : bytes)
   {
     s.append(std::format(" {:02X}", by));
   }
+  if(addChecksum)
+  {
+    s.append(std::format(" {:02X}", DCC::calcChecksum(bytes)));
+  }
   return s;
 }
 
 template<typename T>
 requires(std::is_trivially_copyable_v<T>)
-std::string dccPacket(const T& message)
+std::string dccPacket(const T& message, bool addChecksum)
 {
-  return dccPacket({reinterpret_cast<const uint8_t*>(&message), sizeof(message)});
+  return dccPacket({reinterpret_cast<const uint8_t*>(&message), sizeof(message)}, addChecksum);
 }
 
 inline std::string ztcCompatibilityMode(bool enable)
