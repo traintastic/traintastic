@@ -52,6 +52,7 @@ class BlockInputMap : public InputMap
 
     inline const_iterator begin() const { return items.begin(); }
     inline const_iterator end() const { return items.end(); }
+    inline size_t size() const { return items.size(); }
 
     void itemValueChanged(BlockInputMapItem& item);
 };

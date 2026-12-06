@@ -186,6 +186,17 @@ void AutoThrottle::trainChanged()
         evaluate();
       }));
 
+    m_events.emplace_back(train->onBlockApproachingEnd.connect(
+      [this](const std::shared_ptr<Train>&, const std::shared_ptr<BlockRailTile>&, BlockTrainDirection)
+      {
+        if(state == AutoThrottleState::Arrive)
+        {
+          stop();
+          return;
+        }
+        evaluate();
+      }));
+
     auto onRouteEvent =
       [this](const std::shared_ptr<Train>&, const std::shared_ptr<TrainRoute>&)
       {
@@ -377,7 +388,14 @@ void AutoThrottle::evaluateArrive()
     return;
   }
 
-  train->stop(); // FIXME: delay stop until train is in block (if that fits)
+  if(train->blocks.front()->block->inputMap->size() == 1)
+  {
+    train->stop();
+  }
+  else
+  {
+    setTargetSpeed(train->speedMax.value() * 0.15, train->speedMax.unit()); // FIXME: hardcoded for initial testing
+  }
 }
 
 void AutoThrottle::stop()
