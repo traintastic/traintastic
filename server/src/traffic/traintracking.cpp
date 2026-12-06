@@ -91,8 +91,7 @@ void TrainTracking::assigned(const std::shared_ptr<Train>& train, const std::sha
   trackDriverTrainAdded(*train, *block, direction);
 
   checkZoneAssigned(train, block);
-  train->fireBlockAssigned(block);
-  block->fireTrainAssigned(train);
+  fireTrainAssignedToBlockEvents(train, block);
 }
 
 void TrainTracking::flipped(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection direction)
@@ -117,8 +116,7 @@ void TrainTracking::reserve(const std::shared_ptr<Train>& train, const std::shar
 
   checkZoneEntering(train, block);
 
-  train->fireBlockReserved(block, direction);
-  block->fireTrainReserved(train, direction);
+  fireTrainReservedBlockEvents(train, block, direction);
 }
 
 //! \todo rename enterSurprise()
@@ -163,8 +161,7 @@ void TrainTracking::enter(const std::shared_ptr<TrainBlockStatus>& blockStatus)
   checkZoneEntering(train, block);
   checkZoneEntered(train, block);
 
-  train->fireBlockEntered(block, direction);
-  block->fireTrainEntered(train, direction);
+  fireTrainEnteredBlockEvents(train, block, direction);
 
   // Release any reserved tail blocks:
   // - When there is an undetected section (e.g. turnouts) between blocks,
@@ -202,8 +199,7 @@ void TrainTracking::left(std::shared_ptr<TrainBlockStatus> blockStatus)
   checkZoneEntered(train, block);
   checkZoneLeft(train, block);
 
-  train->fireBlockLeft(block, direction);
-  block->fireTrainLeft(train, direction);
+  fireTrainLeftBlockEvents(train, block, direction);
 
   const auto pathA = block->getReservedPath(BlockSide::A);
   const bool exitA = pathA && &pathA->fromBlock() == block.get();
@@ -236,8 +232,7 @@ void TrainTracking::removed(const std::shared_ptr<Train>& train, const std::shar
   trackDriverTrainRemoved(*train, *block);
 
   checkZoneRemoved(train, block);
-  train->fireBlockRemoved(block);
-  block->fireTrainRemoved(train);
+  fireTrainRemovedFromBlockEvents(train, block);
 }
 
 void TrainTracking::blockSensorEvent(BlockRailTile& block, const BlockInputMapItem& sensor)
@@ -329,7 +324,7 @@ void TrainTracking::blockSensorEvent(BlockRailTile& block, const BlockInputMapIt
 
             if((isFront && towardsA) || (isBack && towardsB))
             {
-              TrainTracking::trainApproachingBlockEnd(*status);
+              fireTrainApproachingBlockEndEvents(*status);
             }
           }
         }
@@ -377,11 +372,7 @@ void TrainTracking::trainStopped(Train& train)
     auto route = train.route.value();
     train.route.setValueInternal(nullptr);
     Dispatcher::trainRouteChanged(train);
-    if(train.world().debugTrainEvents)
-    {
-      Log::log(train, LogMessage::D3028_TRAIN_X_COMPLETED_ROUTE_X, train.name.value(), route->name.value());
-    }
-    train.fireEvent(train.onRouteCompleted, train.shared_ptr<Train>(), route);
+    fireTrainCompletedRouteEvent(train.shared_ptr<Train>(), route);
     if(route->temporary)
     {
       route->destroy();
@@ -408,8 +399,7 @@ void TrainTracking::checkZoneAssigned(const std::shared_ptr<Train>& train, const
 
     trainEnteredOrLeftZone(*train, *zone);
 
-    train->fireZoneAssigned(zone);
-    zone->fireTrainAssigned(train);
+    fireTrainAssignedToZoneEvents(train, zone);
   }
 }
 
@@ -438,8 +428,7 @@ void TrainTracking::checkZoneEntering(const std::shared_ptr<Train>& train, const
       zoneStatus->state.setValueInternal(ZoneTrainState::Entering);
     }
 
-    zone->fireTrainEntering(train);
-    train->fireZoneEntering(zone);
+    fireTrainEnteringZoneEvents(train, zone);
   }
 }
 
@@ -470,8 +459,7 @@ void TrainTracking::checkZoneEntered(const std::shared_ptr<Train>& train, const 
 
     trainEnteredOrLeftZone(*train, *zone);
 
-    zone->fireTrainEntered(train);
-    train->fireZoneEntered(zone);
+    fireTrainEnteredZoneEvents(train, zone);
   }
 }
 
@@ -486,8 +474,7 @@ void TrainTracking::checkZoneLeaving(const std::shared_ptr<Train>& train, const 
     if(!block->zones->containsObject(zone))
     {
       zoneStatus->state.setValueInternal(ZoneTrainState::Leaving);
-      zone->fireTrainLeaving(train);
-      train->fireZoneLeaving(zone);
+      fireTrainLeavingZoneEvents(train, zone);
     }
   }
 }
@@ -503,8 +490,7 @@ void TrainTracking::checkZoneLeft(const std::shared_ptr<Train>& train, const std
     {
       trainEnteredOrLeftZone(*train, *zone);
 
-      zone->fireTrainLeft(train);
-      train->fireZoneLeft(zone);
+      fireTrainLeftZoneEvents(train, zone);
     }
   }
 }
@@ -520,8 +506,7 @@ void TrainTracking::checkZoneRemoved(const std::shared_ptr<Train>& train, const 
     {
       trainEnteredOrLeftZone(*train, *zone);
 
-      train->fireZoneRemoved(zone);
-      zone->fireTrainRemoved(train);
+      fireTrainRemovedFromZoneEvents(train, zone);
     }
   }
 }
@@ -554,7 +539,24 @@ bool TrainTracking::removeTrainIfNotInZone(const std::shared_ptr<Train>& train, 
   return false;
 }
 
-void TrainTracking::trainApproachingBlockEnd(const TrainBlockStatus& blockStatus)
+void TrainTracking::trainEnteredOrLeftZone(Train& train, Zone& zone)
+{
+  // Re-evaluate zone limitations:
+  if(zone.mute)
+  {
+    train.updateMute();
+  }
+  if(zone.noSmoke)
+  {
+    train.updateNoSmoke();
+  }
+  if(zone.speedLimit.hasLimit())
+  {
+    train.updateSpeedLimit();
+  }
+}
+
+void TrainTracking::fireTrainApproachingBlockEndEvents(const TrainBlockStatus& blockStatus)
 {
   const auto& train = blockStatus.train.value();
   const auto& block = blockStatus.block.value();
@@ -573,19 +575,176 @@ void TrainTracking::trainApproachingBlockEnd(const TrainBlockStatus& blockStatus
   train->fireEvent(train->onBlockApproachingEnd, train, block, direction);
 }
 
-void TrainTracking::trainEnteredOrLeftZone(Train& train, Zone& zone)
+void TrainTracking::fireTrainAssignedToBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block)
 {
-  // Re-evaluate zone limitations:
-  if(zone.mute)
+  if(block->world().debugBlockEvents)
   {
-    train.updateMute();
+    Log::log(*block, LogMessage::D3010_TRAIN_X_ASSIGNED_TO_BLOCK_X, train->name.value(), block->name.value());
   }
-  if(zone.noSmoke)
+  block->fireEvent(block->onTrainAssigned, train, block);
+
+  if(train->world().debugTrainEvents)
   {
-    train.updateNoSmoke();
+    Log::log(*train, LogMessage::D3010_TRAIN_X_ASSIGNED_TO_BLOCK_X, train->name.value(), block->name.value());
   }
-  if(zone.speedLimit.hasLimit())
+  train->fireEvent(train->onBlockAssigned, train, block);
+}
+
+void TrainTracking::fireTrainAssignedToZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone)
+{
+  if(zone->world().debugZoneEvents)
   {
-    train.updateSpeedLimit();
+    Log::log(*zone, LogMessage::D3020_TRAIN_X_ASSIGNED_TO_ZONE_X, train->name.value(), zone->name.value());
   }
+  zone->fireEvent(zone->onTrainAssigned, train, zone);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3020_TRAIN_X_ASSIGNED_TO_ZONE_X, train->name.value(), zone->name.value());
+  }
+  train->fireEvent(train->onZoneAssigned, train, zone);
+}
+
+void TrainTracking::fireTrainCompletedRouteEvent(const std::shared_ptr<Train>& train, const std::shared_ptr<TrainRoute>& route)
+{
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3028_TRAIN_X_COMPLETED_ROUTE_X, train->name.value(), route->name.value());
+  }
+  train->fireEvent(train->onRouteCompleted, train, route);
+}
+
+void TrainTracking::fireTrainEnteredBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection)
+{
+  if(block->world().debugBlockEvents)
+  {
+    Log::log(*block, LogMessage::D3012_TRAIN_X_ENTERED_BLOCK_X, train->name.value(), block->name.value());
+  }
+  block->fireEvent(block->onTrainEntered, train, block, trainDirection);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3012_TRAIN_X_ENTERED_BLOCK_X, train->name.value(), block->name.value());
+  }
+  train->fireEvent(train->onBlockEntered, train, block, trainDirection);
+}
+
+void TrainTracking::fireTrainEnteredZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone)
+{
+  if(zone->world().debugZoneEvents)
+  {
+    Log::log(*zone, LogMessage::D3022_TRAIN_X_ENTERED_ZONE_X, train->name.value(), zone->name.value());
+  }
+  zone->fireEvent(zone->onTrainEntered, train, zone);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3022_TRAIN_X_ENTERED_ZONE_X, train->name.value(), zone->name.value());
+  }
+  train->fireEvent(train->onZoneEntered, train, zone);
+}
+
+void TrainTracking::fireTrainEnteringZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone)
+{
+  if(zone->world().debugZoneEvents)
+  {
+    Log::log(*zone, LogMessage::D3021_TRAIN_X_ENTERING_ZONE_X, train->name.value(), zone->name.value());
+  }
+  zone->fireEvent(zone->onTrainEntering, train, zone);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3021_TRAIN_X_ENTERING_ZONE_X, train->name.value(), zone->name.value());
+  }
+  train->fireEvent(train->onZoneEntering, train, zone);
+}
+
+void TrainTracking::fireTrainLeavingZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone)
+{
+  if(zone->world().debugZoneEvents)
+  {
+    Log::log(*zone, LogMessage::D3023_TRAIN_X_LEAVING_ZONE_X, train->name.value(), zone->name.value());
+  }
+  zone->fireEvent(zone->onTrainLeaving, train, zone);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3023_TRAIN_X_LEAVING_ZONE_X, train->name.value(), zone->name.value());
+  }
+  train->fireEvent(train->onZoneLeaving, train, zone);
+}
+
+void TrainTracking::fireTrainLeftBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection)
+{
+  if(block->world().debugBlockEvents)
+  {
+    Log::log(*block, LogMessage::D3013_TRAIN_X_LEFT_BLOCK_X, train->name.value(), block->name.value());
+  }
+  block->fireEvent(block->onTrainLeft, train, block, trainDirection);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3013_TRAIN_X_LEFT_BLOCK_X, train->name.value(), block->name.value());
+  }
+  train->fireEvent(train->onBlockLeft, train, block, trainDirection);
+}
+
+void TrainTracking::fireTrainLeftZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone)
+{
+  if(zone->world().debugZoneEvents)
+  {
+    Log::log(*zone, LogMessage::D3024_TRAIN_X_LEFT_ZONE_X, train->name.value(), zone->name.value());
+  }
+  zone->fireEvent(zone->onTrainLeft, train, zone);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3024_TRAIN_X_LEFT_ZONE_X, train->name.value(), zone->name.value());
+  }
+  train->fireEvent(train->onZoneLeft, train, zone);
+}
+
+void TrainTracking::fireTrainRemovedFromBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block)
+{
+  if(block->world().debugBlockEvents)
+  {
+    Log::log(*block, LogMessage::D3014_TRAIN_X_REMOVED_FROM_BLOCK_X, train->name.value(), block->name.value());
+  }
+  block->fireEvent(block->onTrainRemoved, train, block);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3014_TRAIN_X_REMOVED_FROM_BLOCK_X, train->name.value(), block->name.value());
+  }
+  train->fireEvent(train->onBlockRemoved, train, block);
+}
+
+void TrainTracking::fireTrainRemovedFromZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone)
+{
+  if(zone->world().debugZoneEvents)
+  {
+    Log::log(*zone, LogMessage::D3025_TRAIN_X_REMOVED_FROM_ZONE_X, train->name.value(), zone->name.value());
+  }
+  zone->fireEvent(zone->onTrainRemoved, train, zone);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3025_TRAIN_X_REMOVED_FROM_ZONE_X, train->name.value(), zone->name.value());
+  }
+  train->fireEvent(train->onZoneRemoved, train, zone);
+}
+
+void TrainTracking::fireTrainReservedBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection)
+{
+  if(block->world().debugBlockEvents)
+  {
+    Log::log(*block, LogMessage::D3011_TRAIN_X_RESERVED_BLOCK_X, train->name.value(), block->name.value());
+  }
+  block->fireEvent(block->onTrainReserved, train, block, trainDirection);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3011_TRAIN_X_RESERVED_BLOCK_X, train->name.value(), block->name.value());
+  }
+  train->fireEvent(train->onBlockReserved, train, block, trainDirection);
 }

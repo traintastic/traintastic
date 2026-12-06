@@ -73,17 +73,6 @@ class Train : public IdObject
     void updateEnabled();
     bool setTrainActive(bool val);
 
-    void fireBlockReserved(const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection);
-    void fireBlockEntered(const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection);
-    void fireBlockLeft(const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection);
-
-    void fireZoneAssigned(const std::shared_ptr<Zone>& zone);
-    void fireZoneEntering(const std::shared_ptr<Zone>& zone);
-    void fireZoneEntered(const std::shared_ptr<Zone>& zone);
-    void fireZoneLeaving(const std::shared_ptr<Zone>& zone);
-    void fireZoneLeft(const std::shared_ptr<Zone>& zone);
-    void fireZoneRemoved(const std::shared_ptr<Zone>& zone);
-
   protected:
     void addToWorld() override;
     void destroying() override;

@@ -26,6 +26,7 @@
 #include <traintastic/enum/blocktraindirection.hpp>
 
 class Train;
+class TrainRoute;
 class BlockRailTile;
 class BlockInputMapItem;
 class TrainBlockStatus;
@@ -47,7 +48,6 @@ private:
 
   static bool removeTrainIfNotInZone(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone);
 
-  static void trainApproachingBlockEnd(const TrainBlockStatus& blockStatus);
   static void trainEnteredOrLeftZone(Train& train, Zone& zone);
 
 public:
@@ -62,6 +62,21 @@ public:
   static void blockSensorEvent(BlockRailTile& block, const BlockInputMapItem& sensor);
 
   static void trainStopped(Train& train);
+
+private:
+  static void fireTrainApproachingBlockEndEvents(const TrainBlockStatus& blockStatus);
+  static void fireTrainAssignedToBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
+  static void fireTrainAssignedToZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone);
+  static void fireTrainCompletedRouteEvent(const std::shared_ptr<Train>& train, const std::shared_ptr<TrainRoute>& route);
+  static void fireTrainEnteredBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection);
+  static void fireTrainEnteredZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone);
+  static void fireTrainEnteringZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone);
+  static void fireTrainLeavingZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone);
+  static void fireTrainLeftBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection);
+  static void fireTrainLeftZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone);
+  static void fireTrainRemovedFromBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
+  static void fireTrainRemovedFromZoneEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone);
+  static void fireTrainReservedBlockEvents(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection trainDirection);
 };
 
 #endif

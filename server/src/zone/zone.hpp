@@ -1,9 +1,8 @@
 /**
- * server/src/zone/zone.hpp
+ * This file is part of Traintastic,
+ * see <https://github.com/traintastic/traintastic>.
  *
- * This file is part of the traintastic source code.
- *
- * Copyright (C) 2024 Reinder Feenstra
+ * Copyright (C) 2024-2026 Reinder Feenstra
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -45,13 +44,6 @@ protected:
   void worldEvent(WorldState worldState, WorldEvent worldEvent) override;
   void addToWorld() override;
   void destroying() override;
-
-  void fireTrainAssigned(const std::shared_ptr<Train>& train);
-  void fireTrainEntering(const std::shared_ptr<Train>& train);
-  void fireTrainEntered(const std::shared_ptr<Train>& train);
-  void fireTrainLeaving(const std::shared_ptr<Train>& train);
-  void fireTrainLeft(const std::shared_ptr<Train>& train);
-  void fireTrainRemoved(const std::shared_ptr<Train>& train);
 
 public:
   Zone(World& world, std::string_view id_);

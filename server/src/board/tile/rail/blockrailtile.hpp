@@ -63,12 +63,6 @@ class BlockRailTile : public RailTile
     void updatePaths();
     void updateHeightWidthMax();
 
-    void fireTrainAssigned(const std::shared_ptr<Train>& train);
-    void fireTrainReserved(const std::shared_ptr<Train>& train, BlockTrainDirection trainDirection);
-    void fireTrainEntered(const std::shared_ptr<Train>& train, BlockTrainDirection trainDirection);
-    void fireTrainLeft(const std::shared_ptr<Train>& train, BlockTrainDirection trainDirection);
-    void fireTrainRemoved(const std::shared_ptr<Train>& train);
-
   protected:
     void worldEvent(WorldState worldState, WorldEvent worldEvent) final;
     void worldFeaturesChanged(const WorldFeatures features, WorldFeature changed) final;
