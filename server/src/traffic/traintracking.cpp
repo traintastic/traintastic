@@ -318,6 +318,21 @@ void TrainTracking::blockSensorEvent(BlockRailTile& block, const BlockInputMapIt
         break;
       }
       case BlockState::Occupied:
+        if(block.inputMap->items.size() >= 2 && block.trains.size() != 0)
+        {
+          if(const auto& status = block.trains.front(); status && status->train)
+          {
+            const bool isFront = (block.inputMap->items.front().get() == &sensor);
+            const bool isBack = (block.inputMap->items.back().get() == &sensor);
+            const bool towardsA = (status->direction == BlockTrainDirection::TowardsA);
+            const bool towardsB = (status->direction == BlockTrainDirection::TowardsB);
+
+            if((isFront && towardsA) || (isBack && towardsB))
+            {
+              TrainTracking::trainApproachingBlockEnd(*status);
+            }
+          }
+        }
         break;
     }
   }
@@ -537,6 +552,25 @@ bool TrainTracking::removeTrainIfNotInZone(const std::shared_ptr<Train>& train, 
     return true; // removed
   }
   return false;
+}
+
+void TrainTracking::trainApproachingBlockEnd(const TrainBlockStatus& blockStatus)
+{
+  const auto& train = blockStatus.train.value();
+  const auto& block = blockStatus.block.value();
+  const auto direction = blockStatus.direction.value();
+
+  if(block->world().debugBlockEvents)
+  {
+    Log::log(*block, LogMessage::D3029_TRAIN_X_APPROACHING_END_BLOCK_X, train->name.value(), block->name.value());
+  }
+  block->fireEvent(block->onTrainApproachingEnd, train, block, direction);
+
+  if(train->world().debugTrainEvents)
+  {
+    Log::log(*train, LogMessage::D3029_TRAIN_X_APPROACHING_END_BLOCK_X, train->name.value(), block->name.value());
+  }
+  train->fireEvent(train->onBlockApproachingEnd, train, block, direction);
 }
 
 void TrainTracking::trainEnteredOrLeftZone(Train& train, Zone& zone)

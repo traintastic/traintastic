@@ -9,6 +9,19 @@
   "powered": {},
   "short_circuit": {},
   "trains": {},
+  "on_train_approaching_end": {
+    "parameters": [
+      {
+        "name": "train"
+      },
+      {
+        "name": "block"
+      },
+      {
+        "name": "direction"
+      }
+    ]
+  },
   "on_train_assigned": {
     "parameters": [
       {

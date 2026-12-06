@@ -172,6 +172,7 @@ BlockRailTile::BlockRailTile(World& world, std::string_view _id) :
   , onTrainAssigned{*this, "on_train_assigned", EventFlags::Scriptable}
   , onTrainReserved{*this, "on_train_reserved", EventFlags::Scriptable}
   , onTrainEntered{*this, "on_train_entered", EventFlags::Scriptable}
+  , onTrainApproachingEnd{*this, "on_train_approaching_end", EventFlags::Scriptable}
   , onTrainLeft{*this, "on_train_left", EventFlags::Scriptable}
   , onTrainRemoved{*this, "on_train_removed", EventFlags::Scriptable}
 {
@@ -234,6 +235,7 @@ BlockRailTile::BlockRailTile(World& world, std::string_view _id) :
   m_interfaceItems.add(onTrainAssigned);
   m_interfaceItems.add(onTrainReserved);
   m_interfaceItems.add(onTrainEntered);
+  m_interfaceItems.add(onTrainApproachingEnd);
   m_interfaceItems.add(onTrainLeft);
   m_interfaceItems.add(onTrainRemoved);
 

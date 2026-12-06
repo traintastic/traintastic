@@ -86,6 +86,7 @@ enum class LogMessage : uint32_t
   D3026_TRAIN_X_ASSIGNED_ROUTE_X = LogMessageOffset::debug + 3026,
   D3027_TRAIN_X_CANCELED_ROUTE_X = LogMessageOffset::debug + 3027,
   D3028_TRAIN_X_COMPLETED_ROUTE_X = LogMessageOffset::debug + 3028,
+  D3029_TRAIN_X_APPROACHING_END_BLOCK_X = LogMessageOffset::debug + 3029,
   D9999_X = LogMessageOffset::debug + 9999,
 
   // Info:

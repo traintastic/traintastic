@@ -47,6 +47,7 @@ private:
 
   static bool removeTrainIfNotInZone(const std::shared_ptr<Train>& train, const std::shared_ptr<Zone>& zone);
 
+  static void trainApproachingBlockEnd(const TrainBlockStatus& blockStatus);
   static void trainEnteredOrLeftZone(Train& train, Zone& zone);
 
 public:

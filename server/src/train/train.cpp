@@ -209,6 +209,7 @@ Train::Train(World& world, std::string_view _id) :
   , onBlockAssigned{*this, "on_block_assigned", EventFlags::Scriptable}
   , onBlockReserved{*this, "on_block_reserved", EventFlags::Scriptable}
   , onBlockEntered{*this, "on_block_entered", EventFlags::Scriptable}
+  , onBlockApproachingEnd{*this, "on_block_approaching_end", EventFlags::Scriptable}
   , onBlockLeft{*this, "on_block_left", EventFlags::Scriptable}
   , onBlockRemoved{*this, "on_block_removed", EventFlags::Scriptable}
   , onZoneAssigned{*this, "on_zone_assigned", EventFlags::Scriptable}
@@ -384,8 +385,10 @@ Train::Train(World& world, std::string_view _id) :
   m_interfaceItems.add(onBlockAssigned);
   m_interfaceItems.add(onBlockReserved);
   m_interfaceItems.add(onBlockEntered);
+  m_interfaceItems.add(onBlockApproachingEnd);
   m_interfaceItems.add(onBlockLeft);
   m_interfaceItems.add(onBlockRemoved);
+
   m_interfaceItems.add(onZoneAssigned);
   m_interfaceItems.add(onZoneEntering);
   m_interfaceItems.add(onZoneEntered);

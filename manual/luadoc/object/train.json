@@ -39,6 +39,19 @@
       }
     ]
   },
+  "on_block_approaching_end": {
+    "parameters": [
+      {
+        "name": "train"
+      },
+      {
+        "name": "block"
+      },
+      {
+        "name": "direction"
+      }
+    ]
+  },
   "on_block_assigned": {
     "parameters": [
       {
