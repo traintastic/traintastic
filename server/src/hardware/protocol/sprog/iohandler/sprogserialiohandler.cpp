@@ -91,7 +91,7 @@ void SerialIOHandler::read()
         {
           if(*(pos + i) == '\r')
           {
-            m_kernel.receive(std::string_view{pos, i + 1});
+            m_kernel.receive(std::string_view{pos, i});
             pos += i + 1;
             bytesTransferred -= i + 1;
             i = 0;
