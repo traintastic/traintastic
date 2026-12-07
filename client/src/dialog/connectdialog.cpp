@@ -133,12 +133,23 @@ void ConnectDialog::broadcast()
 
   // send discovery request on all networks:
   for(auto& interface : QNetworkInterface::allInterfaces())
+  {
+    const auto flags = interface.flags();
+
+    if(!flags.testFlag(QNetworkInterface::IsUp) || !flags.testFlag(QNetworkInterface::CanBroadcast))
+    {
+      continue;
+    }
+
     for(auto& addressEntry : interface.addressEntries())
+    {
       if(!addressEntry.broadcast().isNull())
       {
         auto message = Message::newRequest(Message::Command::Discover);
         m_udpSocket->writeDatagram(reinterpret_cast<const char*>(**message), message->size(), addressEntry.broadcast(), Connection::defaultPort);
       }
+    }
+  }
 }
 
 void ConnectDialog::socketReadyRead()
