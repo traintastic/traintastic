@@ -37,7 +37,10 @@ void SimulationIOHandler::start()
 
 bool SimulationIOHandler::send(std::string message)
 {
-  (void)message;
+  if(message == "?")
+  {
+    reply("SPROG II Ver 3.1");
+  }
   return true;
 }
 
