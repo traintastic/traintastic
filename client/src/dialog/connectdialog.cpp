@@ -156,6 +156,11 @@ void ConnectDialog::socketReadyRead()
 {
   while(m_udpSocket->hasPendingDatagrams())
   {
+    if(m_udpSocket->pendingDatagramSize() < static_cast<qint64>(sizeof(Message::Header)))
+    {
+      continue; // corrupt header, bytes missing
+    }
+
     Message message(m_udpSocket->pendingDatagramSize());
     QHostAddress host;
     quint16 port;
