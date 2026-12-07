@@ -133,6 +133,23 @@ class Message
       header().dataSize = static_cast<uint32_t>(m_data.size() - sizeof(Header));
     }
 
+    inline bool isAvailable(uint32_t count) const
+    {
+      if(!m_block.empty())
+      {
+        return (m_readPosition + count) <= m_block.top();
+      }
+      return (sizeof(Header) + m_readPosition + count) <= m_data.size();
+    }
+
+    inline void checkAvailableOrThrow(uint32_t count) const
+    {
+      if(!isAvailable(count))
+      {
+        throw std::runtime_error("Unexpected end of message");
+      }
+    }
+
   public:
     using Length = uint32_t;
 
@@ -265,12 +282,14 @@ class Message
 #ifdef QT_CORE_LIB
       if constexpr(std::is_same_v<T,QUuid>)
       {
+        checkAvailableOrThrow(sizeof(QUuid));
         value = QUuid::fromRfc4122(QByteArray(reinterpret_cast<const char*>(p), sizeof(QUuid)));
         m_readPosition += sizeof(QUuid);
       }
       else if constexpr(std::is_same_v<T,QByteArray>)
       {
         const Length length = read<Length>();
+        checkAvailableOrThrow(length);
         value.resize(length);
         memcpy(value.data(), p + sizeof(Length), length);
         m_readPosition += length;
@@ -279,12 +298,14 @@ class Message
 #endif
       if constexpr(std::is_same_v<T,bool>)
       {
+        checkAvailableOrThrow(sizeof(*p));
         value = *p;
         m_readPosition++;
       }
       else if constexpr(std::is_same_v<T,std::string>)
       {
         const Length length = read<Length>();
+        checkAvailableOrThrow(length);
         value.resize(length);
         memcpy(value.data(), p + sizeof(Length), length);
         m_readPosition += length;
@@ -292,11 +313,13 @@ class Message
       else if constexpr(std::is_same_v<T, std::string_view>)
       {
         const Length length = read<Length>();
+        checkAvailableOrThrow(length);
         value = std::string_view(reinterpret_cast<const char*>(p + sizeof(Length)), static_cast<size_t>(length));
         m_readPosition += length;
       }
       else if constexpr(std::is_trivially_copyable_v<T>)
       {
+        checkAvailableOrThrow(sizeof(value));
         memcpy(&value, p, sizeof(value));
         m_readPosition += sizeof(value);
       }
@@ -311,6 +334,7 @@ class Message
 
       if constexpr(std::is_trivially_copyable_v<T>)
       {
+        checkAvailableOrThrow(length * sizeof(T));
         value.resize(length);
         memcpy(value.data(), m_data.data() + sizeof(Header) + m_readPosition, length * sizeof(T));
         m_readPosition += length * sizeof(T);
@@ -341,6 +365,7 @@ class Message
     uint32_t readBlock() const
     {
       const uint32_t blockSize = read<uint32_t>();
+      checkAvailableOrThrow(blockSize);
       m_block.push(m_readPosition + blockSize);
       return blockSize;
     }
