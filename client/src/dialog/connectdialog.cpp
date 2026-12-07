@@ -176,7 +176,16 @@ void ConnectDialog::socketReadyRead()
 
     if(message.command() == Message::Command::Discover && message.isResponse() && !message.isError())
     {
-      QString name = QString::fromUtf8(message.read<QByteArray>());
+      QString name;
+
+      try
+      {
+        name = QString::fromUtf8(message.read<QByteArray>());
+      }
+      catch(const std::exception&)
+      {
+        continue; // malformed message
+      }
 
       QUrl url;
       url.setScheme("ws");
