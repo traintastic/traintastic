@@ -158,6 +158,7 @@ void ConnectDialog::socketReadyRead()
   {
     if(m_udpSocket->pendingDatagramSize() < static_cast<qint64>(sizeof(Message::Header)))
     {
+      m_udpSocket->readDatagram(nullptr, 0); // discard datagram
       continue; // corrupt header, bytes missing
     }
 
