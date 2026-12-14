@@ -363,6 +363,61 @@ void TrainTracking::blockSensorEvent(BlockRailTile& block, const BlockInputMapIt
   }
 }
 
+void TrainTracking::identificationEvent(BlockRailTile& block, const BlockInputMapItem& /*item*/, IdentificationEventType eventType, uint16_t identifier, Direction direction, uint8_t /*category*/)
+{
+  //const auto self = block.shared_ptr<BlockRailTile>();
+  BlockTrainDirection blockDirection = BlockTrainDirection::Unknown;
+  if(direction != Direction::Unknown)
+    blockDirection = (direction == Direction::Reverse) ? BlockTrainDirection::TowardsB : BlockTrainDirection::TowardsA;
+
+  if(block.trains.empty())
+  {
+    switch(eventType)
+    {
+      case IdentificationEventType::Absent:
+        break; // nothing to do...its gone
+
+      case IdentificationEventType::Present:
+        //!< \todo assign train (if allowed and possible)
+        block.trains.appendInternal(TrainBlockStatus::create(block, std::string("#").append(std::to_string(identifier)), blockDirection));
+        block.updateTrainMethodEnabled();
+        if(block.state == BlockState::Free || block.state == BlockState::Unknown)
+        {
+          block.updateState();
+        }
+        break;
+
+      case IdentificationEventType::Seen:
+        break;
+    }
+  }
+  else
+  {
+    switch(eventType)
+    {
+      case IdentificationEventType::Absent:
+      {
+        const auto identification = std::string("#").append(std::to_string(identifier));
+        for(const auto& train : block.trains)
+        {
+          if(train->identification.value() == identification)
+          {
+            train->destroy();
+            block.updateState();
+            break;
+          }
+        }
+        break;
+      }
+      case IdentificationEventType::Present:
+        break;
+
+      case IdentificationEventType::Seen:
+        break;
+    }
+  }
+}
+
 void TrainTracking::trainStopped(Train& train)
 {
   assert(train.isStopped);

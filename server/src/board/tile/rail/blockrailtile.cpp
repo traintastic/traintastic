@@ -247,57 +247,9 @@ void BlockRailTile::inputItemValueChanged(BlockInputMapItem& item)
   TrainTracking::blockSensorEvent(*this, item);
 }
 
-void BlockRailTile::identificationEvent(BlockInputMapItem& /*item*/, IdentificationEventType eventType, uint16_t identifier, Direction direction, uint8_t /*category*/)
+void BlockRailTile::identificationEvent(BlockInputMapItem& item, IdentificationEventType eventType, uint16_t identifier, Direction direction, uint8_t category)
 {
-  const auto self = shared_ptr<BlockRailTile>();
-  BlockTrainDirection blockDirection = BlockTrainDirection::Unknown;
-  if(direction != Direction::Unknown)
-    blockDirection = (direction == Direction::Reverse) ? BlockTrainDirection::TowardsB : BlockTrainDirection::TowardsA;
-
-  if(trains.empty())
-  {
-    switch(eventType)
-    {
-      case IdentificationEventType::Absent:
-        break; // nothing to do...its gone
-
-      case IdentificationEventType::Present:
-        //!< \todo assign train (if allowed and possible)
-        trains.appendInternal(TrainBlockStatus::create(*this, std::string("#").append(std::to_string(identifier)), blockDirection));
-        updateTrainMethodEnabled();
-        if(state == BlockState::Free || state == BlockState::Unknown)
-          updateState();
-        break;
-
-      case IdentificationEventType::Seen:
-        break;
-    }
-  }
-  else
-  {
-    switch(eventType)
-    {
-      case IdentificationEventType::Absent:
-      {
-        const auto identification = std::string("#").append(std::to_string(identifier));
-        for(const auto& train : trains)
-        {
-          if(train->identification.value() == identification)
-          {
-            train->destroy();
-            updateState();
-            break;
-          }
-        }
-        break;
-      }
-      case IdentificationEventType::Present:
-        break;
-
-      case IdentificationEventType::Seen:
-        break;
-    }
-  }
+  TrainTracking::identificationEvent(*this, item, eventType, identifier, direction, category);
 }
 
 std::shared_ptr<BlockPath> BlockRailTile::getReservedPath(BlockSide side) const

@@ -31,6 +31,8 @@ class BlockRailTile;
 class BlockInputMapItem;
 class TrainBlockStatus;
 class Zone;
+enum class Direction : uint8_t;
+enum class IdentificationEventType : uint8_t;
 
 class TrainTracking final
 {
@@ -60,6 +62,7 @@ public:
   static void removed(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
 
   static void blockSensorEvent(BlockRailTile& block, const BlockInputMapItem& sensor);
+  static void identificationEvent(BlockRailTile& block, const BlockInputMapItem& item, IdentificationEventType eventType, uint16_t identifier, Direction direction, uint8_t category);
 
   static void trainStopped(Train& train);
 
