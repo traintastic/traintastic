@@ -29,6 +29,7 @@
 #include <traintastic/enum/tristate.hpp>
 #include "sprogconfig.hpp"
 #include "iohandler/sprogiohandler.hpp"
+#include "../../../utils/bit.hpp"
 
 namespace SProg {
 
@@ -75,10 +76,35 @@ public:
   void setAdvancedAccessoryValue(uint16_t address, uint8_t aspect);
 
 private:
+  class Mode
+  {
+  public:
+    Mode()
+      : m_value{0}
+    {
+    }
+
+    Mode(uint16_t value)
+      : m_value{value}
+    {
+    }
+
+    //! If set the SPROG calculates error byte for O command.
+    //! If clear then error byte must be supplied on the command line.
+    bool calcError() const
+    {
+      return getBit<3>(m_value);
+    }
+
+  private:
+    uint16_t m_value;
+  };
+
   std::unique_ptr<IOHandler> m_ioHandler;
   const bool m_simulation;
   boost::asio::steady_timer m_dccPacketTimer;
   Config m_config;
+  Mode m_mode;
   bool m_reset = true;
   TriState m_powerOn = TriState::Undefined;
 

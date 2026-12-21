@@ -25,6 +25,7 @@
 #include "../../../core/eventloop.hpp"
 #include "../../../log/log.hpp"
 #include "../../../log/logmessageexception.hpp"
+#include "../../../utils/fromchars.hpp"
 #include "../../../utils/setthreadname.hpp"
 
 namespace {
@@ -125,6 +126,8 @@ void Kernel::stop()
 
 void Kernel::started()
 {
+  assert(isKernelThread());
+
   send(Messages::help());
   send(Messages::status());
   send(Messages::getMode());
@@ -143,6 +146,22 @@ void Kernel::receive(std::string_view message)
       [this, msg=std::string(message)]()
       {
         Log::log(logId, LogMessage::D2002_RX_X, msg);
+      });
+  }
+  if(message.starts_with("M=h")) // mode response, e.g. "M=h0800"
+  {
+    uint16_t mode;
+    if(fromChars(message.substr(3), mode, 16).ec == std::errc{})
+    {
+      m_mode = Mode(mode);
+    }
+  }
+  else if(message.find("SPROG") != std::string_view::npos) // help response, e.g. "SPROG II Ver 4.8"
+  {
+    EventLoop::call(
+      [this, text=std::string(message)]()
+      {
+        Log::log(logId, LogMessage::I2005_X, text);
       });
   }
 }
@@ -472,8 +491,6 @@ void Kernel::send(std::string message)
 
 void Kernel::restartPacketTimer()
 {
-  const bool addChecksum = true; // FIXME: determine by mode value
-
   assert(isKernelThread());
   m_dccPacketTimer.expires_after(dccPacketInterval);
   m_dccPacketTimer.async_wait(
@@ -483,6 +500,8 @@ void Kernel::restartPacketTimer()
       {
         return;
       }
+
+      const bool addChecksum = !m_mode.calcError();
 
       if(!m_packetTimed.empty() && m_packetTimed.top().deadline < (std::chrono::steady_clock::now() + (dccPacketInterval / 2)))
       {
