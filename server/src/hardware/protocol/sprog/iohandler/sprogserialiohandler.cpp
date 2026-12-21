@@ -25,6 +25,13 @@
 #include "../../../../core/eventloop.hpp"
 #include "../../../../log/log.hpp"
 #include "../../../../utils/serialport.hpp"
+#include "../../../../utils/rtrim.hpp"
+
+namespace {
+
+const std::string_view prompt = "P> ";
+
+}
 
 namespace SProg {
 
@@ -68,7 +75,7 @@ bool SerialIOHandler::send(std::string message)
   message.append("\r");
   m_writeQueue.emplace(std::move(message));
 
-  if(wasEmpty)
+  if(wasEmpty && !m_waitingForPrompt)
   {
     write();
   }
@@ -86,12 +93,26 @@ void SerialIOHandler::read()
         const char* pos = reinterpret_cast<const char*>(m_readBuffer.data());
         bytesTransferred += m_readBufferOffset;
 
+        while(bytesTransferred > 0 && (*pos == '\r' || *pos == '\n')) // on first read after connecting few newlines may be read
+        {
+          pos++;
+          bytesTransferred--;
+        }
+
         size_t i = 0;
         while(i < bytesTransferred)
         {
-          if(*(pos + i) == '\r')
+          if(*(pos + i) == '\r' || *(pos + i) == '\n')
           {
-            m_kernel.receive(std::string_view{pos, i});
+            auto message = rtrim(std::string_view{pos, i}, {'\r', '\n'});
+            if(message == prompt)
+            {
+              break; // first command after connecting can be malformed
+            }
+            if(!message.empty())
+            {
+              m_kernel.receive(message);
+            }
             pos += i + 1;
             bytesTransferred -= i + 1;
             i = 0;
@@ -99,6 +120,22 @@ void SerialIOHandler::read()
           else
           {
             i++;
+          }
+        }
+
+        while(bytesTransferred > 0 && (*pos == '\r' || *pos == '\n'))
+        {
+          pos++;
+          bytesTransferred--;
+        }
+
+        if(bytesTransferred >= prompt.size() && std::string_view{pos, prompt.size()} == prompt)
+        {
+          bytesTransferred -= prompt.size();
+          m_waitingForPrompt = false;
+          if(!m_writeQueue.empty())
+          {
+            write();
           }
         }
 
@@ -125,16 +162,16 @@ void SerialIOHandler::read()
 void SerialIOHandler::write()
 {
   assert(!m_writeQueue.empty());
+  assert(!m_waitingForPrompt);
+
+  m_waitingForPrompt = true;
+
   boost::asio::async_write(m_serialPort, boost::asio::buffer(m_writeQueue.front().data(), m_writeQueue.front().size()),
     [this](const boost::system::error_code& ec, std::size_t /*bytesTransferred*/)
     {
       if(!ec)
       {
         m_writeQueue.pop();
-        if(!m_writeQueue.empty())
-        {
-          write();
-        }
       }
       else if(ec != boost::asio::error::operation_aborted)
       {

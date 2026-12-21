@@ -43,6 +43,7 @@ private:
   std::array<char, 1024> m_readBuffer;
   size_t m_readBufferOffset = 0;
   std::queue<std::string> m_writeQueue;
+  bool m_waitingForPrompt = false;
 
   void read();
   void write();
