@@ -99,23 +99,25 @@ void SerialIOHandler::read()
           bytesTransferred--;
         }
 
+        bool foundPrompt = false;
         size_t i = 0;
         while(i < bytesTransferred)
         {
           if(*(pos + i) == '\r' || *(pos + i) == '\n')
           {
             auto message = rtrim(std::string_view{pos, i}, {'\r', '\n'});
+            pos += i + 1;
+            bytesTransferred -= i + 1;
+            i = 0;
             if(message == prompt)
             {
+              foundPrompt = true;
               break; // first command after connecting can be malformed
             }
             if(!message.empty())
             {
               m_kernel.receive(message);
             }
-            pos += i + 1;
-            bytesTransferred -= i + 1;
-            i = 0;
           }
           else
           {
@@ -123,15 +125,27 @@ void SerialIOHandler::read()
           }
         }
 
-        while(bytesTransferred > 0 && (*pos == '\r' || *pos == '\n'))
+        while(bytesTransferred > 0)
         {
-          pos++;
-          bytesTransferred--;
+          while(bytesTransferred > 0 && (*pos == '\r' || *pos == '\n'))
+          {
+            pos++;
+            bytesTransferred--;
+          }
+
+          if(bytesTransferred >= prompt.size() && std::string_view{pos, prompt.size()} == prompt)
+          {
+            bytesTransferred -= prompt.size();
+            foundPrompt = true;
+          }
+          else
+          {
+            break;
+          }
         }
 
-        if(bytesTransferred >= prompt.size() && std::string_view{pos, prompt.size()} == prompt)
+        if(foundPrompt)
         {
-          bytesTransferred -= prompt.size();
           m_waitingForPrompt = false;
           if(!m_writeQueue.empty())
           {
