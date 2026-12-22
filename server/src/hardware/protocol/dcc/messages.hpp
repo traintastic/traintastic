@@ -476,8 +476,8 @@ static_assert(sizeof(LocomotiveLongF21F28) == 4);
 //! \see RCN-213 2.1
 struct SetSimpleAccessory
 {
-  static constexpr uint8_t enableBit = 0;
-  static constexpr uint8_t pairBit = 3;
+  static constexpr uint8_t enableBit = 3;
+  static constexpr uint8_t pairBit = 0;
 
   uint8_t data1;
   uint8_t data2;
