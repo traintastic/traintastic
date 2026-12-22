@@ -31,6 +31,10 @@
 namespace {
 
 constexpr auto dccPacketInterval = std::chrono::milliseconds(20);
+constexpr auto statusInterval = std::chrono::seconds(2);
+
+constexpr float voltageMultiplier = 4.88e-3f; //!< ADC steps of 4.88 mV, most likely a resistor divider is used.
+constexpr float currentMultiplier = 4.88e-3f / 0.47f; //!< ADC steps of 4.88 mV across 0.47 Ohm shunt to Ampere. (See JMRI sources)
 
 }
 
@@ -40,6 +44,7 @@ Kernel::Kernel(std::string logId_, const Config& config, bool simulation)
   : KernelBase(std::move(logId_))
   , m_simulation{simulation}
   , m_dccPacketTimer{ioContext()}
+  , m_statusTimer{ioContext()}
   , m_config{config}
 {
   assert(isEventLoopThread());
@@ -129,9 +134,12 @@ void Kernel::started()
   assert(isKernelThread());
 
   send(Messages::help());
-  send(Messages::status());
   send(Messages::getMode());
+  send(Messages::getStatus());
+  send("I"); // what does it mean, current limit?
   send(Messages::ztcCompatibilityMode(m_config.ztcCompatibilityMode));
+
+  restartStatusTimer();
 
   ::KernelBase::started();
 }
@@ -148,6 +156,26 @@ void Kernel::receive(std::string_view message)
         Log::log(logId, LogMessage::D2002_RX_X, msg);
       });
   }
+
+  if(message.starts_with("S=") && message.size() >= 13) // status response, e.g. "S=h0001 h0001 h60A36F"
+  {
+    uint16_t voltage;
+    if(message[2] == 'h' && fromChars(message.substr(3, 4), voltage, 16).ec == std::errc{})
+    {
+      m_status.voltage = voltage * voltageMultiplier;
+    }
+
+    uint16_t current;
+    if(message[8] == 'h' && fromChars(message.substr(9, 4), current, 16).ec == std::errc{})
+    {
+      m_status.current = current * currentMultiplier;
+    }
+
+    // 3rd value:
+    // seems to be a 24bit monotonic counter running at approx 17.29 kHz (57.8 us per increment)
+    // most likely the timer for DCC timing, a half one bit is generally 58 us.
+  }
+  else
   if(message.starts_with("M=h")) // mode response, e.g. "M=h0800"
   {
     uint16_t mode;
@@ -553,6 +581,24 @@ void Kernel::restartPacketTimer()
       }
 
       restartPacketTimer();
+    });
+}
+
+void Kernel::restartStatusTimer()
+{
+  assert(isKernelThread());
+  m_statusTimer.expires_after(statusInterval);
+  m_statusTimer.async_wait(
+    [this](std::error_code ec)
+    {
+      if(ec)
+      {
+        return;
+      }
+
+      send(Messages::getStatus());
+
+      restartStatusTimer();
     });
 }
 

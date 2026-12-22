@@ -35,7 +35,7 @@ inline std::string help()
   return "?";
 }
 
-inline std::string status()
+inline std::string getStatus()
 {
   return "S";
 }

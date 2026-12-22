@@ -100,11 +100,19 @@ private:
     uint16_t m_value;
   };
 
+  struct Status
+  {
+    float voltage;
+    float current;
+  };
+
   std::unique_ptr<IOHandler> m_ioHandler;
   const bool m_simulation;
   boost::asio::steady_timer m_dccPacketTimer;
+  boost::asio::steady_timer m_statusTimer;
   Config m_config;
   Mode m_mode;
+  Status m_status;
   bool m_reset = true;
   TriState m_powerOn = TriState::Undefined;
 
@@ -225,6 +233,7 @@ private:
   void send(std::string message);
 
   void restartPacketTimer();
+  void restartStatusTimer();
 };
 
 }
