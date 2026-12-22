@@ -233,7 +233,7 @@ void Kernel::setLocoSpeedDirection(uint16_t address, bool longAddress, uint8_t s
       {
         case 14:
         {
-          if(longAddress)
+          if(!longAddress)
           {
             packet.length = sizeof(DCC::LocomotiveShortSpeed14);
             new(packet.data) DCC::LocomotiveShortSpeed14(address, speedStep, forward, eStop | m_reset, f0);
@@ -246,7 +246,7 @@ void Kernel::setLocoSpeedDirection(uint16_t address, bool longAddress, uint8_t s
           break;
         }
         case 28:
-          if(longAddress)
+          if(!longAddress)
           {
             packet.length = sizeof(DCC::LocomotiveShortSpeed28);
             new(packet.data) DCC::LocomotiveShortSpeed28(address, speedStep, forward, eStop | m_reset);
@@ -259,7 +259,7 @@ void Kernel::setLocoSpeedDirection(uint16_t address, bool longAddress, uint8_t s
           break;
 
         case 128:
-          if(longAddress)
+          if(!longAddress)
           {
             packet.length = sizeof(DCC::LocomotiveShortSpeed128);
             new(packet.data) DCC::LocomotiveShortSpeed128(address, speedStep, forward, eStop | m_reset);
@@ -289,7 +289,7 @@ void Kernel::setLocoF0F4(uint16_t address, bool longAddress, bool f0, bool f1, b
     {
       Packet packet;
       packet.repeat = m_config.locoF0F4Repeat;
-      if(longAddress)
+      if(!longAddress)
       {
         packet.length = sizeof(DCC::LocomotiveShortF0F4);
         new(packet.data) DCC::LocomotiveShortF0F4(address, f0, f1, f2, f3, f4);
@@ -320,7 +320,7 @@ void Kernel::setLocoF5F8(uint16_t address, bool longAddress, bool f5, bool f6, b
     {
       Packet packet;
       packet.repeat = m_config.locoF5F8Repeat;
-      if(longAddress)
+      if(!longAddress)
       {
         packet.length = sizeof(DCC::LocomotiveShortF5F8);
         new(packet.data) DCC::LocomotiveShortF5F8(address, f5, f6, f7, f8);
@@ -351,7 +351,7 @@ void Kernel::setLocoF9F12(uint16_t address, bool longAddress, bool f9, bool f10,
     {
       Packet packet;
       packet.repeat = m_config.locoF9F12Repeat;
-      if(longAddress)
+      if(!longAddress)
       {
         packet.length = sizeof(DCC::LocomotiveShortF9F12);
         new(packet.data) DCC::LocomotiveShortF9F12(address, f9, f10, f11, f12);
@@ -382,7 +382,7 @@ void Kernel::setLocoF13F20(uint16_t address, bool longAddress, bool f13, bool f1
     {
       Packet packet;
       packet.repeat = m_config.locoF13F20Repeat;
-      if(longAddress)
+      if(!longAddress)
       {
         packet.length = sizeof(DCC::LocomotiveShortF13F20);
         new(packet.data) DCC::LocomotiveShortF13F20(address, f13, f14, f15, f16, f17, f18, f19, f20);
@@ -413,7 +413,7 @@ void Kernel::setLocoF21F28(uint16_t address, bool longAddress, bool f21, bool f2
     {
       Packet packet;
       packet.repeat = m_config.locoF21F28Repeat;
-      if(longAddress)
+      if(!longAddress)
       {
         packet.length = sizeof(DCC::LocomotiveShortF21F28);
         new(packet.data) DCC::LocomotiveShortF21F28(address, f21, f22, f23, f24, f25, f26, f27, f28);
