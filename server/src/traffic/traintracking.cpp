@@ -37,6 +37,15 @@
 
 namespace {
 
+bool allFree(const VectorProperty<SensorState>& sensorStates)
+{
+  return std::all_of(sensorStates.begin(), sensorStates.end(),
+    [](auto value)
+    {
+      return value == SensorState::Free;
+    });
+}
+
 constexpr bool isDirectionTowardsSide(BlockTrainDirection direction, BlockSide side)
 {
   return
@@ -83,10 +92,20 @@ void trackDriverTrainRemoved(Train& train, BlockRailTile& block)
 
 }
 
-void TrainTracking::assigned(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection direction)
+void TrainTracking::assignTrainToBlock(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block)
 {
   assert(train);
   assert(block);
+
+  const auto direction = (train->direction == Direction::Reverse) ? BlockTrainDirection::TowardsA : BlockTrainDirection::TowardsB;
+
+  auto status = TrainBlockStatus::create(*block, *train, direction);
+  status->entered.setValueInternal(true);
+  train->blocks.appendInternal(status);
+  block->trains.appendInternal(status);
+
+  block->updateTrainMethodEnabled();
+  block->updateState();
 
   trackDriverTrainAdded(*train, *block, direction);
 
@@ -130,6 +149,7 @@ void TrainTracking::enter(const std::shared_ptr<Train>& train, const std::shared
   checkZoneLeaving(train, block);
 
   auto status = TrainBlockStatus::create(*block, *train, direction);
+  status->entered.setValueInternal(true);
   block->trains.appendInternal(status);
 
   block->updateTrainMethodEnabled();
@@ -144,6 +164,8 @@ void TrainTracking::enter(const std::shared_ptr<TrainBlockStatus>& blockStatus)
   const auto& train = blockStatus->train.value();
   const auto& block = blockStatus->block.value();
   const auto direction = blockStatus->direction.value();
+
+  blockStatus->entered.setValueInternal(true);
 
   // Block already reserved, no need to notify track driver.
 
@@ -169,12 +191,7 @@ void TrainTracking::enter(const std::shared_ptr<TrainBlockStatus>& blockStatus)
   //   previous block be reserved.
   while(train->blocks.size() > 1)
   {
-    const auto& tail = train->blocks.back();
-    if(tail->block->state.value() == BlockState::Reserved)
-    {
-      left(tail);
-    }
-    else
+    if(!checkBlockLeft(*train->blocks.back()->block))
     {
       break;
     }
@@ -313,21 +330,7 @@ void TrainTracking::blockSensorEvent(BlockRailTile& block, const BlockInputMapIt
         break;
       }
       case BlockState::Occupied:
-        if(block.inputMap->items.size() >= 2 && block.trains.size() != 0)
-        {
-          if(const auto& status = block.trains.front(); status && status->train)
-          {
-            const bool isFront = (block.inputMap->items.front().get() == &sensor);
-            const bool isBack = (block.inputMap->items.back().get() == &sensor);
-            const bool towardsA = (status->direction == BlockTrainDirection::TowardsA);
-            const bool towardsB = (status->direction == BlockTrainDirection::TowardsB);
 
-            if((isFront && towardsA) || (isBack && towardsB))
-            {
-              fireTrainApproachingBlockEndEvents(*status);
-            }
-          }
-        }
         break;
     }
   }
@@ -343,24 +346,30 @@ void TrainTracking::blockSensorEvent(BlockRailTile& block, const BlockInputMapIt
   else
     block.sensorStates.setValueInternal(block.inputMap->items.indexOf(sensor), sensor.value());
 
-  block.updateState();
-
-  if(sensor.value() == SensorState::Free && block.state.value() == BlockState::Reserved)
+  if(block.state == BlockState::Occupied && block.inputMap->items.size() >= 2 && block.trains.size() != 0)
   {
-    if(block.trains.size() == 1)
+    if(const auto& status = block.trains.front(); status && status->train)
     {
-      const auto& blockStatus = block.trains.front();
+      const bool isFront = (block.inputMap->items.front().get() == &sensor);
+      const bool isBack = (block.inputMap->items.back().get() == &sensor);
+      const bool towardsA = (status->direction == BlockTrainDirection::TowardsA);
+      const bool towardsB = (status->direction == BlockTrainDirection::TowardsB);
 
-      // Train must be in at least two blocks, else we loose it.
-      // Release tailing block of train only. (When using current detection not all wagons might consume power.)
-      if(blockStatus->train &&
-          blockStatus->train->blocks.size() > 1 &&
-          blockStatus->train->blocks.back() == blockStatus)
+      if((isFront && towardsA) || (isBack && towardsB))
       {
-        TrainTracking::left(blockStatus);
+        if(sensor.value() == SensorState::Occupied)
+        {
+          fireTrainApproachingBlockEndEvents(*status);
+        }
+        else if(sensor.value() == SensorState::Free)
+        {
+          checkBlockLeft(block);
+        }
       }
     }
   }
+
+  block.updateState();
 }
 
 void TrainTracking::identificationEvent(BlockRailTile& block, const BlockInputMapItem& /*item*/, IdentificationEventType eventType, uint16_t identifier, Direction direction, uint8_t /*category*/)
@@ -433,6 +442,25 @@ void TrainTracking::trainStopped(Train& train)
       route->destroy();
     }
   }
+}
+
+bool TrainTracking::checkBlockLeft(BlockRailTile& block)
+{
+  if(allFree(block.sensorStates) && block.trains.size() == 1)
+  {
+    const auto& blockStatus = block.trains.front();
+
+    // Train must be in at least two blocks, else we loose it.
+    // Release tailing block of train only. (When using current detection not all wagons might consume power.)
+    if(blockStatus->train &&
+        blockStatus->train->blocks.size() > 1 &&
+        blockStatus->train->blocks.back() == blockStatus)
+    {
+      left(blockStatus);
+      return true;
+    }
+  }
+  return false;
 }
 
 void TrainTracking::checkZoneAssigned(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block)

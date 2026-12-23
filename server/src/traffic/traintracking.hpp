@@ -41,6 +41,8 @@ private:
   TrainTracking(const TrainTracking&) = delete;
   TrainTracking& operator=(const TrainTracking&) = delete;
 
+  static bool checkBlockLeft(BlockRailTile& block);
+
   static void checkZoneAssigned(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
   static void checkZoneEntering(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
   static void checkZoneEntered(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
@@ -53,7 +55,7 @@ private:
   static void trainEnteredOrLeftZone(Train& train, Zone& zone);
 
 public:
-  static void assigned(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection direction);
+  static void assignTrainToBlock(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
   static void flipped(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection direction);
   static void reserve(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection direction);
   static void enter(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block, BlockTrainDirection direction); // enter unreserved block

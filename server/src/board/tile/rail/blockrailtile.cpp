@@ -84,9 +84,6 @@ BlockRailTile::BlockRailTile(World& world, std::string_view _id) :
               return;
           }
 
-          const auto self = shared_ptr<BlockRailTile>();
-          BlockTrainDirection direction = (newTrain->direction == Direction::Reverse) ? BlockTrainDirection::TowardsA : BlockTrainDirection::TowardsB;
-
           if(!newTrain->blocks.empty())
           {
             //! \todo check if block is connected to the head or tail block of the train
@@ -94,31 +91,9 @@ BlockRailTile::BlockRailTile(World& world, std::string_view _id) :
             return; // not yet supported
           }
 
-          auto status = TrainBlockStatus::create(*this, *newTrain, direction);
-          newTrain->blocks.appendInternal(status);
-          trains.appendInternal(status);
+          TrainTracking::assignTrainToBlock(newTrain, shared_ptr<BlockRailTile>());
 
-          updateTrainMethodEnabled();
-          if(state == BlockState::Free || state == BlockState::Unknown)
-            updateState();
           Log::log(*this, LogMessage::N3001_ASSIGNED_TRAIN_X_TO_BLOCK_X, newTrain->name.value(), name.value());
-
-          if(m_world.simulation)
-          {
-            // TODO: use train length if block has multiple occupancy sensors, center train in block
-            for(const auto& item : *inputMap)
-            {
-              if(item->input())
-              {
-                if(item->type == SensorType::OccupancyDetector)
-                  item->input()->simulateChange(item->invert.value() ? SimulateInputAction::SetFalse : SimulateInputAction::SetTrue);
-                else
-                  assert(false); // not yet implemented
-              }
-            }
-          }
-
-          TrainTracking::assigned(newTrain, self, direction);
         }
       }}
   , removeTrain{*this, "remove_train",
@@ -329,8 +304,7 @@ bool BlockRailTile::removeTrainInternal(const std::shared_ptr<TrainBlockStatus> 
   status->destroy();
 
   updateTrainMethodEnabled();
-  if(state == BlockState::Reserved)
-    updateState();
+  updateState();
   Log::log(*this, LogMessage::N3002_REMOVED_TRAIN_X_FROM_BLOCK_X, oldTrain->name.value(), name.value());
 
   if(oldTrain->blocks.empty())
@@ -359,32 +333,22 @@ bool BlockRailTile::removeTrainInternal(const std::shared_ptr<TrainBlockStatus> 
 
 void BlockRailTile::updateState()
 {
-  if(!inputMap->items.empty())
+  if(trains.empty())
   {
-    bool allFree = true;
+    setState(BlockState::Free);
+    return;
+  }
 
-    for(const auto& item : inputMap->items)
+  for(const auto& status : trains)
+  {
+    if(status->entered)
     {
-      if(item->value() == SensorState::Occupied)
-      {
-        setState(BlockState::Occupied);
-        return;
-      }
-      if(item->value() != SensorState::Free)
-      {
-        allFree = false;
-        break;
-      }
-    }
-
-    if(allFree)
-    {
-      setState(trains.empty() ? BlockState::Free : BlockState::Reserved);
+      setState(BlockState::Occupied);
       return;
     }
   }
 
-  setState(trains.empty() ? BlockState::Unknown : BlockState::Reserved);
+  setState(BlockState::Reserved);
 }
 
 void BlockRailTile::updateTrainMethodEnabled()
