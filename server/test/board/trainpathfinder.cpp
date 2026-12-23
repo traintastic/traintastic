@@ -78,7 +78,7 @@ TEST_CASE("Board/TrainPathFinder: Direct block to block, variant 1", "[board][tr
 
   // Assign train to block 1:
   block1.lock()->assignTrain(train1.lock());
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsB);
 
@@ -154,7 +154,7 @@ TEST_CASE("Board/TrainPathFinder: Direct block to block, variant 2", "[board][tr
 
   // Assign train to block 1:
   block1.lock()->assignTrain(train1.lock());
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsB);
 
@@ -230,7 +230,7 @@ TEST_CASE("Board/TrainPathFinder: Direct block to block, variant 3", "[board][tr
 
   // Assign train to block 1:
   block1.lock()->assignTrain(train1.lock());
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsB);
 
@@ -305,7 +305,7 @@ TEST_CASE("Board/TrainPathFinder: Direct block to block, variant 4", "[board][tr
 
   // Assign train to block 1:
   block1.lock()->assignTrain(train1.lock());
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsB);
 
@@ -376,12 +376,12 @@ TEST_CASE("Board/TrainPathFinder: Direct block to block, variant 5", "[board][tr
 
   // Assign train to block 1:
   block1.lock()->assignTrain(train1.lock());
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsB);
 
   block1.lock()->flipTrain();
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsA);
 
@@ -457,12 +457,12 @@ TEST_CASE("Board/TrainPathFinder: Direct block to block, variant 6", "[board][tr
 
   // Assign train to block 1:
   block1.lock()->assignTrain(train1.lock());
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsB);
 
   block1.lock()->flipTrain();
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsA);
 
@@ -538,12 +538,12 @@ TEST_CASE("Board/TrainPathFinder: Direct block to block, variant 7", "[board][tr
 
   // Assign train to block 1:
   block1.lock()->assignTrain(train1.lock());
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsB);
 
   block1.lock()->flipTrain();
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsA);
 
@@ -618,12 +618,12 @@ TEST_CASE("Board/TrainPathFinder: Direct block to block, variant 8", "[board][tr
 
   // Assign train to block 1:
   block1.lock()->assignTrain(train1.lock());
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsB);
 
   block1.lock()->flipTrain();
-  REQUIRE(block1.lock()->state == BlockState::Reserved);
+  REQUIRE(block1.lock()->state == BlockState::Occupied);
   REQUIRE(block1.lock()->trains.size() == 1);
   REQUIRE(block1.lock()->trains.front()->direction.value() == BlockTrainDirection::TowardsA);
 
