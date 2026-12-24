@@ -174,7 +174,10 @@ void AutoThrottle::trainChanged()
     m_events.emplace_back(train->propertyChanged.connect(
       [this](BaseProperty& property)
       {
-        if(&property == &train->direction || &property == &train->emergencyStop || &property == &train->isStopped)
+        if(&property == &train->direction ||
+            &property == &train->emergencyStop ||
+            &property == &train->isStopped ||
+            &property == &train->speedLimit)
         {
           evaluate();
         }
@@ -340,7 +343,7 @@ void AutoThrottle::evaluateDepart()
     return;
   }
 
-  setTargetSpeed(train->speedMax.value() * 0.5, train->speedMax.unit()); // FIXME: hardcoded for initial testing
+  setTargetSpeed(std::min(train->speedMax.value(), train->speedLimit.getValue(train->speedMax.unit())), train->speedMax.unit());
   changeState(AutoThrottleState::Drive);
 }
 
@@ -369,6 +372,8 @@ void AutoThrottle::evaluateDrive()
     changeState(AutoThrottleState::Arrive);
     return;
   }
+
+  setTargetSpeed(std::min(train->speedMax.value(), train->speedLimit.getValue(train->speedMax.unit())), train->speedMax.unit());
 }
 
 void AutoThrottle::evaluateArrive()
