@@ -1,9 +1,8 @@
 /**
- * server/src/throttle/list/throttlelisttablemodel.cpp
+ * This file is part of Traintastic,
+ * see <https://github.com/traintastic/traintastic>.
  *
- * This file is part of the traintastic source code.
- *
- * Copyright (C) 2022,2025 Reinder Feenstra
+ * Copyright (C) 2022-2026 Reinder Feenstra
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -22,7 +21,9 @@
 
 #include "throttlelisttablemodel.hpp"
 #include "throttlelist.hpp"
+#include "../autothrottle.hpp"
 #include "../webthrottle.hpp"
+#include "../../compat/stdformat.hpp"
 #include "../../core/objectproperty.tpp"
 #include "../../train/train.hpp"
 #include "../../utils/displayname.hpp"
@@ -32,6 +33,8 @@ bool ThrottleListTableModel::isListedProperty(std::string_view name)
   return
     name == "name" ||
     name == "train" ||
+    name == "state" ||
+    name == "reason" ||
     name == "interface";
 }
 
@@ -44,6 +47,9 @@ static std::string_view displayName(ThrottleListColumn column)
 
     case ThrottleListColumn::Train:
       return DisplayName::Vehicle::Rail::train;
+
+    case ThrottleListColumn::Status:
+      return "list.throttle:status";
 
     case ThrottleListColumn::Interface:
       return DisplayName::Hardware::interface;
@@ -88,6 +94,20 @@ std::string ThrottleListTableModel::getText(uint32_t column, uint32_t row) const
         }
         return {};
 
+      case ThrottleListColumn::Status:
+        if(auto* autoThrottle = dynamic_cast<const AutoThrottle*>(&throttle))
+        {
+          const auto state = autoThrottle->state.value();
+          const auto reason = autoThrottle->reason.value();
+          auto status = std::format("${}:{}$", EnumName<AutoThrottleState>::value, EnumValues<AutoThrottleState>::value.at(state));
+          if(reason != AutoThrottleReason::None)
+          {
+            status.append(std::format(" (${}:{}$)", EnumName<AutoThrottleReason>::value, EnumValues<AutoThrottleReason>::value.at(reason)));
+          }
+          return status;
+        }
+        return {};
+
       case ThrottleListColumn::Interface:
         if(const auto* interfaceProperty = throttle.getObjectProperty("interface"); interfaceProperty)
         {
@@ -119,6 +139,10 @@ void ThrottleListTableModel::propertyChanged(BaseProperty& property, uint32_t ro
     changed(row, ThrottleListColumn::Name);
   else if(name == "train")
     changed(row, ThrottleListColumn::Train);
+  else if(name == "state" || name == "reason")
+  {
+    changed(row, ThrottleListColumn::Status);
+  }
   else if(name == "interface")
     changed(row, ThrottleListColumn::Interface);
 }

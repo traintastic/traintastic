@@ -1,5 +1,53 @@
 [
     {
+        "term": "auto_throttle_reason:automatic_disabled",
+        "definition": "Automatic disabled"
+    },
+    {
+        "term": "auto_throttle_reason:invalid_route",
+        "definition": "Invalid route"
+    },
+    {
+        "term": "auto_throttle_reason:no_route",
+        "definition": "No route"
+    },
+    {
+        "term": "auto_throttle_reason:none",
+        "definition": "None"
+    },
+    {
+        "term": "auto_throttle_reason:power_off",
+        "definition": "World power off"
+    },
+    {
+        "term": "auto_throttle_reason:waiting_for_path",
+        "definition": "Waiting for path"
+    },
+    {
+        "term": "auto_throttle_reason:world_stop",
+        "definition": "World stopped"
+    },
+    {
+        "term": "auto_throttle_reason:wrong_direction",
+        "definition": "Wrong direction"
+    },
+    {
+        "term": "auto_throttle_state:arrive",
+        "definition": "Arriving"
+    },
+    {
+        "term": "auto_throttle_state:depart",
+        "definition": "Departing"
+    },
+    {
+        "term": "auto_throttle_state:drive",
+        "definition": "Driving"
+    },
+    {
+        "term": "auto_throttle_state:idle",
+        "definition": "Idle"
+    },
+    {
         "term": "auto_yes_no:auto",
         "definition": "Auto detect"
     },
@@ -1166,6 +1214,10 @@
     {
         "term": "language:sv-se",
         "definition": "Swedish"
+    },
+    {
+        "term": "list.throttle:status",
+        "definition": "Status"
     },
     {
         "term": "list.train_vehicle:move",
