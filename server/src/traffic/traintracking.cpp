@@ -273,7 +273,7 @@ void TrainTracking::blockSensorEvent(BlockRailTile& block, const BlockInputMapIt
         }
 
         const bool anySide = block.inputMap->items.size() == 1; // block with one sensor
-        const BlockSide enterSide = (&sensor == block.inputMap->items.front().get()) == (block.rotate == TileRotate::Deg90) ? BlockSide::A : BlockSide::B;
+        const BlockSide enterSide = (&sensor == block.inputMap->items.front().get()) ? BlockSide::A : BlockSide::B;
 
         std::shared_ptr<Train> train;
         BlockTrainDirection direction = BlockTrainDirection::Unknown;
