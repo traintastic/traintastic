@@ -29,6 +29,12 @@
 #include "../../board/tile/rail/blockrailtile.hpp"
 #include "../../train/trainblockstatus.hpp"
 
+namespace {
+
+constexpr auto infinity = std::numeric_limits<uint64_t>::max();
+
+}
+
 TrainPathFinder::TrainPathFinder(Object& parent_, std::string_view parentPropertyName)
   : PathFinder(parent_, parentPropertyName)
   , reserve{*this, "reserve", MethodFlags::ScriptCallable,
@@ -70,7 +76,7 @@ std::vector<std::tuple<BlockRailTile*, BlockTrainDirection>> TrainPathFinder::fi
     {
       if(path.fromSide() == enterSide) // Same side -> train reverse
       {
-        return 1000;
+        return infinity; // not allowed
       }
 
       uint64_t cost = 1;
@@ -142,8 +148,6 @@ std::vector<std::tuple<BlockRailTile*, BlockTrainDirection>> TrainPathFinder::di
       return cost > other.cost;
     }
   };
-
-  static constexpr auto infinity = std::numeric_limits<uint64_t>::max();
 
   std::unordered_map<State, uint64_t, StateHash> distance; // cost is used as distance
   std::unordered_map<State, State, StateHash> previous;
