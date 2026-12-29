@@ -175,9 +175,17 @@ Train::Train(World& world, std::string_view _id) :
     [this](bool value)
     {
       updateSpeed();
-      if(!value && m_throttle)
+
+      if(!value)
       {
-        m_throttle->release();
+        automatic = false;
+
+        if(m_throttle)
+        {
+          m_throttle->release();
+        }
+
+        cancelRoute();
       }
     },
     std::bind(&Train::setTrainActive, this, std::placeholders::_1)}
