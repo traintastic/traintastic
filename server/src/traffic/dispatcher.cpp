@@ -103,18 +103,19 @@ void Dispatcher::evaluateTrain(const Train& train)
   }
 
   const auto& currentEntry = *train.route->entriesResolved[routePosition];
-  if(train.blocks[0]->direction != currentEntry.blockTrainDirection())
+  const auto blockTrainDirection = currentEntry.reverseDirection ? !currentEntry.blockTrainDirection() : currentEntry.blockTrainDirection();
+  if(train.blocks[0]->direction != blockTrainDirection)
   {
     return; // no need to reserve, train is in wrong direction
   }
 
   const auto& nextEntry = *train.route->entriesResolved[routePosition + 1];
 
-  if(auto path = currentEntry.block->getReservedPath(currentEntry.blockTrainDirection() == BlockTrainDirection::TowardsA ? BlockSide::A : BlockSide::B))
+  if(auto path = currentEntry.block->getReservedPath(blockTrainDirection == BlockTrainDirection::TowardsA ? BlockSide::A : BlockSide::B))
   {
     LOG_DEBUG("Dispatcher::evaluateTrain -> path is reserved"); // path reserved
   }
-  else if(world.trainPathFinder->reserve(currentEntry.block.value(), currentEntry.blockTrainDirection(), nextEntry.block.value(), nextEntry.blockTrainDirection()))
+  else if(world.trainPathFinder->reserve(currentEntry.block.value(), blockTrainDirection, nextEntry.block.value(), nextEntry.blockTrainDirection()))
   {
     LOG_DEBUG("Dispatcher::evaluateTrain -> path reserved successfully");
   }
