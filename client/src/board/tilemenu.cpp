@@ -32,6 +32,7 @@
 #include "../dialog/objectselectlistdialog.hpp"
 #include "../misc/methodaction.hpp"
 #include "../misc/propertyaction.hpp"
+#include "../theme/theme.hpp"
 
 namespace {
 
@@ -49,7 +50,7 @@ void addTrainActions(const ObjectPtr& train, QMenu& menu, QWidget* parent)
 {
   if(auto* route = train->getObjectProperty("route"); route && route->hasObject())
   {
-    auto* routeMenu = menu.addMenu(route->displayName());
+    auto* routeMenu = menu.addMenu(Theme::getIcon("route"), route->displayName());
     // fixme: addHeader(route name)
     if(auto* cancelRoute = train->getMethod("cancel_route"))
     {
