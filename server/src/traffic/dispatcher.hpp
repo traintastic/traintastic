@@ -34,6 +34,9 @@ public:
   static void trainRouteChanged(const Train& train);
   static void trainThrottleChanged(const Train& train);
   static void trainEnteredBlock(const Train& train, const BlockRailTile& block);
+  static void trainWaitConditionAssigned(const Train& train);
+  static void trainWaitConditionCancelled(const Train& train);
+  static void trainWaitConditionCompleted(const Train& train);
 
 private:
   //static constexpr std::string_view id = "dispatcher";

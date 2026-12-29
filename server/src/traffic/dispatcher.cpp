@@ -81,13 +81,34 @@ void Dispatcher::trainEnteredBlock(const Train& train, const BlockRailTile& bloc
   evaluateTrain(train);
 }
 
+void Dispatcher::trainWaitConditionAssigned(const Train& train)
+{
+  LOG_DEBUG("Dispatcher::trainWaitConditionAssigned", train.name.value());
+
+  evaluateTrain(train);
+}
+
+void Dispatcher::trainWaitConditionCancelled(const Train& train)
+{
+  LOG_DEBUG("Dispatcher::trainWaitConditionCancelled", train.name.value());
+
+  evaluateTrain(train);
+}
+
+void Dispatcher::trainWaitConditionCompleted(const Train& train)
+{
+  LOG_DEBUG("Dispatcher::trainWaitConditionCompleted", train.name.value());
+
+  evaluateTrain(train);
+}
+
 void Dispatcher::evaluateTrain(const Train& train)
 {
   LOG_DEBUG("Dispatcher::evaluateTrain", train.name.value());
 
   auto& world = train.world();
 
-  if(train.emergencyStop || !train.route || !train.route->valid || (train.automatic && !world.automatic))
+  if(train.emergencyStop || !train.route || !train.route->valid || (train.automatic && !world.automatic) || train.isWaiting)
   {
     return; // don't reserve new paths
   }
