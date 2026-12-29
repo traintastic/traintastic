@@ -42,6 +42,7 @@ public:
   Property<uint16_t> waitTimeMin;
   Property<uint16_t> waitTimeMax;
   Property<TrainRouteEntrySource> source;
+  Property<bool> reverseDirection;
 
   TrainRouteEntry(TrainRoute& route);
   TrainRouteEntry(TrainRoute& route, BlockRailTile& block_);

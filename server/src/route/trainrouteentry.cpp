@@ -58,6 +58,11 @@ TrainRouteEntry::TrainRouteEntry(TrainRoute& route)
         return true;
       }}
   , source{this, "source", TrainRouteEntrySource::Explicit, PropertyFlags::ReadOnly | PropertyFlags::NoStore}
+  , reverseDirection{this, "reverse_direction", false, PropertyFlags::ReadWrite | PropertyFlags::Store | PropertyFlags::ScriptReadOnly,
+      [this](bool /*value*/)
+      {
+        m_route.resolve();
+      }}
   , m_route{route}
 {
   m_interfaceItems.add(block);
@@ -71,6 +76,10 @@ TrainRouteEntry::TrainRouteEntry(TrainRoute& route)
   Attributes::addMinMax(waitTimeMax, waitTimeRange);
   Attributes::addUnit(waitTimeMax, Unit::seconds);
   m_interfaceItems.add(waitTimeMax);
+
+  Attributes::addEnabled(reverseDirection, false);
+  Attributes::addVisible(reverseDirection, true);
+  m_interfaceItems.add(reverseDirection);
 
   Attributes::addObjectEditor(source, false);
   Attributes::addValues(source, trainRouteEntrySourceValues);
@@ -112,5 +121,5 @@ void TrainRouteEntry::updateEnabled()
 {
   const bool editable = contains(m_route.world().state, WorldState::Edit);
 
-  Attributes::setEnabled({waitTimeMin, waitTimeMax}, editable);
+  Attributes::setEnabled({waitTimeMin, waitTimeMax, reverseDirection}, editable);
 }

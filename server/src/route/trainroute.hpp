@@ -33,6 +33,7 @@ class TrainRouteEntry;
 class TrainRoute : public IdObject
 {
   friend class TrainRouteList;
+  friend class TrainRouteEntry;
 
   CLASS_ID("train_route")
   CREATE_DEF(TrainRoute)
@@ -61,6 +62,7 @@ protected:
 private:
   void resolve();
   void updateEnabled();
+  void updateEntryVisible();
 };
 
 #endif

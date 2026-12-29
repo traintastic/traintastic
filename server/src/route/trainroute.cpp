@@ -92,6 +92,7 @@ TrainRoute::TrainRoute(World& world, std::string_view _id)
       [this](const std::shared_ptr<BlockRailTile>& block)
       {
         entries.appendInternal(std::make_shared<TrainRouteEntry>(*this, *block));
+        updateEntryVisible();
         resolve();
       }}
   , remove{*this, "remove",
@@ -100,6 +101,7 @@ TrainRoute::TrainRoute(World& world, std::string_view _id)
         if(entry && entries.removeInternal(entry))
         {
           entry->destroy();
+          updateEntryVisible();
           resolve();
         }
       }}
@@ -137,6 +139,7 @@ TrainRoute::TrainRoute(World& world, std::string_view _id)
 void TrainRoute::loaded()
 {
   IdObject::loaded();
+  updateEntryVisible();
   resolve();
 }
 
@@ -186,7 +189,7 @@ void TrainRoute::resolve()
   for(auto it = ++entries.begin(); it != entries.end(); ++it)
   {
     auto& from = route.back();
-    const auto fromSide = toSide;
+    const auto fromSide = toSide && from->reverseDirection ? ~*toSide : toSide;
     const auto& to = *it;
     if(to->m_blockTrainDirectionLock)
     {
@@ -200,6 +203,10 @@ void TrainRoute::resolve()
     if(const auto blocks = m_world.trainPathFinder->find(*from->block, fromSide, *to->block, toSide); blocks.size() >= 2)
     {
       from->m_blockTrainDirection = std::get<1>(blocks.front());
+      if(from->reverseDirection)
+      {
+        from->m_blockTrainDirection = !from->m_blockTrainDirection;
+      }
       for(size_t i = 1; i < blocks.size() - 1; ++i)
       {
         assert(std::get<0>(blocks[i]));
@@ -232,4 +239,13 @@ void TrainRoute::updateEnabled()
   Attributes::setEnabled(name, editable);
   Attributes::setEnabled(addBlock, editable);
   Attributes::setEnabled(remove, editable);
+}
+
+void TrainRoute::updateEntryVisible()
+{
+  for(const auto& entry : entries)
+  {
+    const bool isFirstOrLast = (entry == entries.front() || entry == entries.back());
+    Attributes::setVisible(entry->reverseDirection, !isFirstOrLast);
+  }
 }

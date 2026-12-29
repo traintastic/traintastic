@@ -2888,6 +2888,10 @@
         "definition": "Remove"
     },
     {
+        "term": "train_route_entry:reverse_direction",
+        "definition": "Reverse direction"
+    },
+    {
         "term": "train_route_entry:wait_time_min",
         "definition": "Wait time (min)"
     },
