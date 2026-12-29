@@ -20,6 +20,10 @@
         "definition": "World power off"
     },
     {
+        "term": "auto_throttle_reason:waiting",
+        "definition": "Waiting"
+    },
+    {
         "term": "auto_throttle_reason:waiting_for_path",
         "definition": "Waiting for path"
     },

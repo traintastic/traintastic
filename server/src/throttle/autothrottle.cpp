@@ -177,7 +177,8 @@ void AutoThrottle::trainChanged()
         if(&property == &train->direction ||
             &property == &train->emergencyStop ||
             &property == &train->isStopped ||
-            &property == &train->speedLimit)
+            &property == &train->speedLimit ||
+            &property == &train->isWaiting)
         {
           evaluate();
         }
@@ -312,6 +313,14 @@ void AutoThrottle::evaluateIdle()
     reason.setValueInternal(AutoThrottleReason::InvalidRoute);
     return;
   }
+
+  if(train->isWaiting)
+  {
+    stop();
+    reason.setValueInternal(AutoThrottleReason::Waiting);
+    return;
+  }
+
   if(train->blocks[0]->direction != (entry->reverseDirection ? !entry->blockTrainDirection() : entry->blockTrainDirection()))
   {
     LOG_DEBUG(name.value(), "reason = WrongDirection");
@@ -358,7 +367,11 @@ void AutoThrottle::evaluateDrive()
     return;
   }
 
-  // FIXME: handle route entry wait
+  if(train->isWaiting)
+  {
+    changeState(AutoThrottleState::Arrive, AutoThrottleReason::Waiting);
+    return;
+  }
 
   if(!hasNextRouteEntry(*train)) // end of route
   {
@@ -369,7 +382,7 @@ void AutoThrottle::evaluateDrive()
   auto path = getNextPath(*train);
   if(!path || !path->isReady()) // no path to continue
   {
-    changeState(AutoThrottleState::Arrive);
+    changeState(AutoThrottleState::Arrive, AutoThrottleReason::WaitingForPath);
     return;
   }
 

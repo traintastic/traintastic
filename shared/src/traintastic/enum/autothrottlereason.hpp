@@ -36,9 +36,10 @@ enum class AutoThrottleReason : uint16_t
   InvalidRoute = 5,
   WrongDirection = 6,
   WaitingForPath = 7,
+  Waiting = 8,
 };
 
-TRAINTASTIC_ENUM(AutoThrottleReason, "auto_throttle_reason", 8,
+TRAINTASTIC_ENUM(AutoThrottleReason, "auto_throttle_reason", 9,
 {
   {AutoThrottleReason::None, "none"},
   {AutoThrottleReason::PowerOff, "power_off"},
@@ -48,9 +49,10 @@ TRAINTASTIC_ENUM(AutoThrottleReason, "auto_throttle_reason", 8,
   {AutoThrottleReason::InvalidRoute, "invalid_route"},
   {AutoThrottleReason::WrongDirection, "wrong_direction"},
   {AutoThrottleReason::WaitingForPath, "waiting_for_path"},
+  {AutoThrottleReason::Waiting, "waiting"},
 });
 
-constexpr std::array<AutoThrottleReason, 8> autoThrottleReasonValues
+constexpr std::array<AutoThrottleReason, 9> autoThrottleReasonValues
 {
   AutoThrottleReason::None,
   AutoThrottleReason::PowerOff,
@@ -60,6 +62,7 @@ constexpr std::array<AutoThrottleReason, 8> autoThrottleReasonValues
   AutoThrottleReason::InvalidRoute,
   AutoThrottleReason::WrongDirection,
   AutoThrottleReason::WaitingForPath,
+  AutoThrottleReason::Waiting,
 };
 
 #endif
