@@ -176,7 +176,7 @@ bool Throttle::setDirection(Direction value)
 
 bool Throttle::setSpeed(double value, SpeedUnit unit)
 {
-  if(acquired())
+  if(acquired() && train->active)
   {
     train->emergencyStop = false;
     return !train->setSpeed(*this, convertUnit(value, unit, train->speed.unit()));
