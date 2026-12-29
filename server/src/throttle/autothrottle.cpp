@@ -312,7 +312,7 @@ void AutoThrottle::evaluateIdle()
     reason.setValueInternal(AutoThrottleReason::InvalidRoute);
     return;
   }
-  if(train->blocks[0]->direction != entry->blockTrainDirection())
+  if(train->blocks[0]->direction != (entry->reverseDirection ? !entry->blockTrainDirection() : entry->blockTrainDirection()))
   {
     LOG_DEBUG(name.value(), "reason = WrongDirection");
     setDirection(~train->direction.value());
