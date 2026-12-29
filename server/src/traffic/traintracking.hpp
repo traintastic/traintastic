@@ -41,6 +41,8 @@ private:
   TrainTracking(const TrainTracking&) = delete;
   TrainTracking& operator=(const TrainTracking&) = delete;
 
+  static void checkRouteCompleted(Train& train);
+
   static bool checkBlockLeft(BlockRailTile& block);
 
   static void checkZoneAssigned(const std::shared_ptr<Train>& train, const std::shared_ptr<BlockRailTile>& block);
@@ -67,6 +69,8 @@ public:
   static void identificationEvent(BlockRailTile& block, const BlockInputMapItem& item, IdentificationEventType eventType, uint16_t identifier, Direction direction, uint8_t category);
 
   static void trainStopped(Train& train);
+  static void trainWaitConditionCancelled(Train& train);
+  static void trainWaitConditionCompleted(Train& train);
 
 private:
   static void fireTrainApproachingBlockEndEvents(const TrainBlockStatus& blockStatus);

@@ -30,6 +30,7 @@
 #include "../hardware/trackdriver/trackdriver.hpp"
 #include "../hardware/trackdriver/trackdrivercontroller.hpp"
 #include "../log/log.hpp"
+#include "../route/applyrouteentrywaitcondition.hpp"
 #include "../route/trainroute.hpp"
 #include "../route/trainrouteentry.hpp"
 #include "../zone/blockzonelist.hpp"
@@ -177,6 +178,7 @@ void TrainTracking::enter(const std::shared_ptr<TrainBlockStatus>& blockStatus)
       route->entriesResolved[train->routePosition + 1]->block.value() == block)
   {
     train->routePosition.setValueInternal(train->routePosition + 1);
+    applyRouteEntryWaitCondition(*train);
   }
   Dispatcher::trainEnteredBlock(*train, *block);
 
@@ -430,8 +432,24 @@ void TrainTracking::identificationEvent(BlockRailTile& block, const BlockInputMa
 void TrainTracking::trainStopped(Train& train)
 {
   assert(train.isStopped);
+  checkRouteCompleted(train);
+}
 
-  if(train.route && train.routePosition == train.route->entriesResolved.size() - 1)
+void TrainTracking::trainWaitConditionCancelled(Train& train)
+{
+  assert(!train.isWaiting);
+  checkRouteCompleted(train);
+}
+
+void TrainTracking::trainWaitConditionCompleted(Train& train)
+{
+  assert(!train.isWaiting);
+  checkRouteCompleted(train);
+}
+
+void TrainTracking::checkRouteCompleted(Train& train)
+{
+  if(train.isStopped && !train.isWaiting && train.route && train.routePosition == train.route->entriesResolved.size() - 1)
   {
     auto route = train.route.value();
     train.route.setValueInternal(nullptr);
