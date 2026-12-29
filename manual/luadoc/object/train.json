@@ -31,7 +31,7 @@
   "cancel_route": {
     "parameters": []
   },
-  "goto": {
+  "goto_block": {
     "parameters": [
       {
         "name": "block"

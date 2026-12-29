@@ -1024,7 +1024,7 @@ void BoardAreaWidget::dropEvent(QDropEvent* event)
           {
             const auto [trainId, fromDirection] = trainGoto->values();
             const auto toBlock = tile->getPropertyValueString("id");
-            const auto method = (trainId + ".goto").toStdString();
+            const auto method = (trainId + ".goto_block").toStdString();
 
             qDebug()
               << trainId

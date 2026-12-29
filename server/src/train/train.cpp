@@ -295,7 +295,7 @@ Train::Train(World& world, std::string_view _id) :
           }
         }
       }}
-  , goto_{*this, "goto", MethodFlags::ScriptCallable,
+  , gotoBlock{*this, "goto_block", MethodFlags::ScriptCallable,
       [this](const std::shared_ptr<BlockRailTile>& to, BlockTrainDirection toDir)
       {
         if(!to || blocks.empty())
@@ -414,8 +414,8 @@ Train::Train(World& world, std::string_view _id) :
   m_interfaceItems.add(assignRoute);
   Attributes::addObjectEditor(cancelRoute, false);
   m_interfaceItems.add(cancelRoute);
-  Attributes::addObjectEditor(goto_, false);
-  m_interfaceItems.add(goto_);
+  Attributes::addObjectEditor(gotoBlock, false);
+  m_interfaceItems.add(gotoBlock);
   m_interfaceItems.add(onRouteAssigned);
   m_interfaceItems.add(onRouteCanceled);
   m_interfaceItems.add(onRouteCompleted);
