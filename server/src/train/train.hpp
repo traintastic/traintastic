@@ -38,6 +38,7 @@ class TrainVehicleList;
 class TrainBlockStatus;
 class TrainZoneStatus;
 class TrainRoute;
+class TrainWaitCondition;
 class BlockRailTile;
 class PoweredRailVehicle;
 class Zone;
@@ -47,6 +48,7 @@ class Train : public IdObject
 {
   friend class TrainVehicleList;
   friend class TrainTracking;
+  friend class TrainWaitCondition;
 
   private:
     enum class SpeedState
@@ -61,6 +63,7 @@ class Train : public IdObject
     boost::asio::steady_timer m_speedTimer;
     SpeedState m_speedState = SpeedState::Idle;
     std::shared_ptr<Throttle> m_throttle;
+    std::shared_ptr<TrainWaitCondition> m_waitCondition;
 
     void setSpeed(double kmph);
     void updateSpeed();
@@ -134,6 +137,9 @@ class Train : public IdObject
     Event<const std::shared_ptr<Train>&, const std::shared_ptr<TrainRoute>&> onRouteAssigned;
     Event<const std::shared_ptr<Train>&, const std::shared_ptr<TrainRoute>&> onRouteCanceled;
     Event<const std::shared_ptr<Train>&, const std::shared_ptr<TrainRoute>&> onRouteCompleted;
+
+    Property<bool> isWaiting;
+    Property<double> remainingWaitTime;
 
     Train(World& world, std::string_view _id);
 

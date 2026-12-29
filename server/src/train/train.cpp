@@ -35,6 +35,7 @@
 #include "../vehicle/rail/poweredrailvehicle.hpp"
 #include "../hardware/decoder/decoder.hpp"
 #include "../log/log.hpp"
+#include "../route/applyrouteentrywaitcondition.hpp"
 #include "../route/trainroute.hpp"
 #include "../throttle/autothrottle.hpp"
 #include "../traffic/dispatcher.hpp"
@@ -236,6 +237,7 @@ Train::Train(World& world, std::string_view _id) :
 
         route.setValueInternal(newRoute);
         routePosition.setValueInternal(0);
+        applyRouteEntryWaitCondition(*this);
         Dispatcher::trainRouteChanged(*this);
 
         if(route->temporary)
@@ -272,6 +274,7 @@ Train::Train(World& world, std::string_view _id) :
           auto oldRoute = route.value();
           route.setValueInternal(nullptr);
           routePosition.setValueInternal(0);
+          m_waitCondition.reset();
           Dispatcher::trainRouteChanged(*this);
           if(m_world.debugTrainEvents)
           {
@@ -296,6 +299,8 @@ Train::Train(World& world, std::string_view _id) :
   , onRouteAssigned{*this, "on_route_assigned", EventFlags::Scriptable}
   , onRouteCanceled{*this, "on_route_canceled", EventFlags::Scriptable}
   , onRouteCompleted{*this, "on_route_completed", EventFlags::Scriptable}
+  , isWaiting{this, "is_waiting", false, PropertyFlags::ReadOnly | PropertyFlags::NoStore | PropertyFlags::ScriptReadOnly}
+  , remainingWaitTime{this, "remaining_wait_time", std::numeric_limits<double>::quiet_NaN(), PropertyFlags::ReadOnly | PropertyFlags::NoStore | PropertyFlags::ScriptReadOnly}
 {
   vehicles.setValueInternal(std::make_shared<TrainVehicleList>(*this, vehicles.name()));
 
@@ -406,6 +411,13 @@ Train::Train(World& world, std::string_view _id) :
   m_interfaceItems.add(onRouteAssigned);
   m_interfaceItems.add(onRouteCanceled);
   m_interfaceItems.add(onRouteCompleted);
+
+  Attributes::addObjectEditor(isWaiting, false);
+  m_interfaceItems.add(isWaiting);
+
+  Attributes::addObjectEditor(remainingWaitTime, false);
+  Attributes::addUnit(remainingWaitTime, Unit::seconds);
+  m_interfaceItems.add(remainingWaitTime);
 
   updateEnabled();
   updateMute();
