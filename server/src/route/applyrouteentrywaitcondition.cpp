@@ -22,6 +22,7 @@
 #include "applyrouteentrywaitcondition.hpp"
 #include "trainroute.hpp"
 #include "trainrouteentry.hpp"
+#include "../core/objectproperty.tpp"
 #include "../train/train.hpp"
 #include "../train/waitcondition/trainwaitconditionduration.hpp"
 
