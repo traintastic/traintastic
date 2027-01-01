@@ -1008,6 +1008,10 @@
         "definition": "Track driver"
     },
     {
+        "term": "hardware:used_by",
+        "definition": "Used by"
+    },
+    {
         "term": "identification:invert_direction",
         "definition": "Invert direction"
     },

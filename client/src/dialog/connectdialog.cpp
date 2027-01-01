@@ -133,18 +133,35 @@ void ConnectDialog::broadcast()
 
   // send discovery request on all networks:
   for(auto& interface : QNetworkInterface::allInterfaces())
+  {
+    const auto flags = interface.flags();
+
+    if(!flags.testFlag(QNetworkInterface::IsUp) || !flags.testFlag(QNetworkInterface::CanBroadcast))
+    {
+      continue;
+    }
+
     for(auto& addressEntry : interface.addressEntries())
+    {
       if(!addressEntry.broadcast().isNull())
       {
         auto message = Message::newRequest(Message::Command::Discover);
         m_udpSocket->writeDatagram(reinterpret_cast<const char*>(**message), message->size(), addressEntry.broadcast(), Connection::defaultPort);
       }
+    }
+  }
 }
 
 void ConnectDialog::socketReadyRead()
 {
   while(m_udpSocket->hasPendingDatagrams())
   {
+    if(m_udpSocket->pendingDatagramSize() < static_cast<qint64>(sizeof(Message::Header)))
+    {
+      m_udpSocket->readDatagram(nullptr, 0); // discard datagram
+      continue; // corrupt header, bytes missing
+    }
+
     Message message(m_udpSocket->pendingDatagramSize());
     QHostAddress host;
     quint16 port;
@@ -160,7 +177,16 @@ void ConnectDialog::socketReadyRead()
 
     if(message.command() == Message::Command::Discover && message.isResponse() && !message.isError())
     {
-      QString name = QString::fromUtf8(message.read<QByteArray>());
+      QString name;
+
+      try
+      {
+        name = QString::fromUtf8(message.read<QByteArray>());
+      }
+      catch(const std::exception&)
+      {
+        continue; // malformed message
+      }
 
       QUrl url;
       url.setScheme("ws");

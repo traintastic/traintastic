@@ -29,6 +29,7 @@
 #include "outputtypes.hpp"
 #include "../../core/property.hpp"
 #include "../../core/objectproperty.hpp"
+#include "../../core/objectvectorproperty.hpp"
 #include "../../core/event.hpp"
 
 #ifdef interface
@@ -41,9 +42,6 @@ class Output : public NonPersistentObject
 {
   friend class OutputController;
 
-  private:
-    std::set<std::shared_ptr<Object>> m_usedBy; //!< Objects that use the output.
-
   protected:
     Output(std::shared_ptr<OutputController> outputController, OutputChannel channel_, OutputType type_);
 
@@ -53,6 +51,7 @@ class Output : public NonPersistentObject
     ObjectProperty<OutputController> interface;
     Property<OutputChannel> channel;
     Property<OutputType> type;
+    ObjectVectorProperty<Object> usedBy;
     Event<const std::shared_ptr<Output>&> onValueChangedGeneric;
 
     /**

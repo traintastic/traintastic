@@ -32,7 +32,8 @@ bool OutputListTableModel::isListedProperty(std::string_view name)
     name == "interface" ||
     name == "channel" ||
     name == "node" ||
-    name == "address";
+    name == "address" ||
+    name == "used_by";
 }
 
 static std::string_view displayName(OutputListColumn column)
@@ -50,6 +51,9 @@ static std::string_view displayName(OutputListColumn column)
 
     case OutputListColumn::Address:
       return DisplayName::Hardware::address;
+
+    case OutputListColumn::UsedBy:
+      return DisplayName::Hardware::usedBy;
   }
   assert(false);
   return {};
@@ -111,6 +115,23 @@ std::string OutputListTableModel::getText(uint32_t column, uint32_t row) const
           return std::to_string(addressOutput->address.value());
         }
         return {};
+
+      case OutputListColumn::UsedBy:
+      {
+        std::string s;
+        for(const auto& object : output.usedBy)
+        {
+          if(auto* name = object->getProperty("name"))
+          {
+            if(!s.empty())
+            {
+              s.append(", ");
+            }
+            s.append(name->toString());
+          }
+        }
+        return s;
+      }
     }
     assert(false);
   }
@@ -130,6 +151,10 @@ void OutputListTableModel::propertyChanged(BaseProperty& property, uint32_t row)
     changed(row, OutputListColumn::Node);
   else if(name == "address")
     changed(row, OutputListColumn::Address);
+  else if(name == "used_by")
+  {
+    changed(row, OutputListColumn::UsedBy);
+  }
 }
 
 void OutputListTableModel::changed(uint32_t row, OutputListColumn column)

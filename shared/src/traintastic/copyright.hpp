@@ -1,9 +1,8 @@
 /**
- * shared/src/traintastic/copyright.hpp
+ * This file is part of Traintastic,
+ * see <https://github.com/traintastic/traintastic>.
  *
- * This file is part of the traintastic source code.
- *
- * Copyright (C) 2022-2026 Reinder Feenstra
+ * Copyright (C) 2022-2027 Reinder Feenstra
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -23,6 +22,6 @@
 #ifndef TRAINTASTIC_SHARED_TRAINTASTIC_COPYRIGHT_HPP
 #define TRAINTASTIC_SHARED_TRAINTASTIC_COPYRIGHT_HPP
 
-#define TRAINTASTIC_COPYRIGHT "Copyright (c) 2019-2026 Reinder Feenstra and contributors"
+#define TRAINTASTIC_COPYRIGHT "Copyright (c) 2019-2027 Reinder Feenstra and contributors"
 
 #endif

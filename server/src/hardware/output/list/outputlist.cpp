@@ -1,9 +1,8 @@
 /**
- * server/src/hardware/output/list/outputlist.cpp
+ * This file is part of Traintastic,
+ * see <https://github.com/traintastic/traintastic>.
  *
- * This file is part of the traintastic source code.
- *
- * Copyright (C) 2019-2024 Reinder Feenstra
+ * Copyright (C) 2019-2026 Reinder Feenstra
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -32,7 +31,7 @@
 
 OutputList::OutputList(Object& _parent, std::string_view parentPropertyName, OutputListColumn _columns)
   : ObjectList<Output>(_parent, parentPropertyName)
-  , columns{_columns}
+  , columns{_columns | OutputListColumn::UsedBy}
   , outputKeyboard{*this, "output_keyboard",
       [this](OutputChannel channel)
       {

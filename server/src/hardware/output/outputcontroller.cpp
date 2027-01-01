@@ -198,7 +198,7 @@ std::shared_ptr<Output> OutputController::getOutput(OutputChannel channel, const
   // Check if already exists:
   if(auto it = m_outputs.find({channel, location}); it != m_outputs.end())
   {
-    it->second->m_usedBy.emplace(usedBy.shared_from_this());
+    it->second->usedBy.appendInternal(usedBy.shared_from_this());
     return it->second;
   }
 
@@ -223,7 +223,7 @@ std::shared_ptr<Output> OutputController::getOutput(OutputChannel channel, const
       break;
   }
   assert(output);
-  output->m_usedBy.emplace(usedBy.shared_from_this());
+  output->usedBy.appendInternal(usedBy.shared_from_this());
   m_outputs.emplace(OutputMapKey{channel, location}, output);
   outputs->addObject(output);
   getWorld(outputs.object()).outputs->addObject(output);
@@ -239,8 +239,8 @@ std::shared_ptr<Output> OutputController::getOutput(OutputChannel channel, const
 void OutputController::releaseOutput(Output& output, Object& usedBy)
 {
   auto outputShared = output.shared_ptr<Output>();
-  output.m_usedBy.erase(usedBy.shared_from_this());
-  if(output.m_usedBy.empty())
+  output.usedBy.removeInternal(usedBy.shared_from_this());
+  if(output.usedBy.empty())
   {
     const auto channel = output.channel.value();
     const auto location = output.location();
